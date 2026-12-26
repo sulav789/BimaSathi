@@ -1,0 +1,133 @@
+:root {
+  /* Typography — bundled offline for English & Nepali */
+  --font-sans: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Radii */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Touch target minimum */
+  --tap-min: 48px;
+
+  /* Layout */
+  --sidebar-width: 264px;
+  --topbar-height: 68px;
+  --bottombar-height: 70px;
+
+  /* Brand Palette — derived directly from the BimaSaathi logo */
+  --primary: #002f87;
+  --primary-mid: #0a42aa;
+  --primary-hover: #002366;
+  --primary-soft: #eaf0fb;
+  --primary-soft-strong: #d6e2f8;
+  --primary-text: #ffffff;
+
+  --accent: #f79400;
+  --accent-hover: #df8500;
+  --accent-soft: #fff4e0;
+  --accent-text: #1c1200;
+
+  /* Light theme surfaces & ink */
+  --bg: #f4f7fc;
+  --surface: #ffffff;
+  --surface-muted: #f7f9fd;
+  --surface-glass: rgba(255, 255, 255, 0.92);
+  --border: #e3eaf4;
+  --border-strong: #cfd9e8;
+  --text: #0b1930;
+  --text-muted: #425470;
+  --text-subtle: #6b7d99;
+
+  /* Refined soft elevation */
+  --shadow-xs: 0 1px 2px rgba(0, 47, 135, 0.04);
+  --shadow-sm: 0 2px 8px rgba(0, 47, 135, 0.05), 0 1px 2px rgba(11, 25, 48, 0.04);
+  --shadow-md: 0 10px 30px rgba(0, 47, 135, 0.1), 0 2px 6px rgba(11, 25, 48, 0.05);
+  --shadow-hero: 0 14px 32px rgba(0, 47, 135, 0.24);
+  --shadow-fab: 0 10px 26px rgba(247, 148, 0, 0.42);
+
+  /* Semantic Status Colors (accessible & crisp) */
+  --status-overdue: #d92d20;
+  --status-overdue-bg: #fef3f2;
+  --status-overdue-border: #fecdca;
+
+  --status-today: #e06d00;
+  --status-today-bg: #fff4e5;
+  --status-today-border: #ffd699;
+
+  --status-soon: #9a6700;
+  --status-soon-bg: #fef9c3;
+  --status-soon-border: #fde68a;
+
+  --status-paid: #067647;
+  --status-paid-bg: #ecfdf3;
+  --status-paid-border: #abefc6;
+
+  --status-lapsed: #475467;
+  --status-lapsed-bg: #f2f4f7;
+  --status-lapsed-border: #d0d5dd;
+
+  --whatsapp: #1ea952;
+  --whatsapp-hover: #178d43;
+}
+
+[data-theme='dark'] {
+  --primary: #4b83f0;
+  --primary-mid: #3a6fd8;
+  --primary-hover: #6294f5;
+  --primary-soft: rgba(75, 131, 240, 0.16);
+  --primary-soft-strong: rgba(75, 131, 240, 0.26);
+  --primary-text: #ffffff;
+
+  --accent: #ffa51f;
+  --accent-hover: #ffb443;
+  --accent-soft: rgba(255, 165, 31, 0.16);
+  --accent-text: #1c1200;
+
+  --bg: #081121;
+  --surface: #0f1d36;
+  --surface-muted: #142544;
+  --surface-glass: rgba(15, 29, 54, 0.92);
+  --border: #1e3358;
+  --border-strong: #2c4775;
+  --text: #f3f6fc;
+  --text-muted: #c2d0e6;
+  --text-subtle: #8ba0bf;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-hero: 0 16px 36px rgba(0, 0, 0, 0.45);
+  --shadow-fab: 0 10px 26px rgba(0, 0, 0, 0.5);
+
+  --status-overdue: #f97066;
+  --status-overdue-bg: rgba(217, 45, 32, 0.16);
+  --status-overdue-border: rgba(249, 112, 102, 0.32);
+
+  --status-today: #fdb022;
+  --status-today-bg: rgba(247, 148, 0, 0.16);
+  --status-today-border: rgba(253, 176, 34, 0.32);
+
+  --status-soon: #fde047;
+  --status-soon-bg: rgba(234, 179, 8, 0.16);
+  --status-soon-border: rgba(253, 224, 71, 0.32);
+
+  --status-paid: #47cd89;
+  --status-paid-bg: rgba(6, 118, 71, 0.18);
+  --status-paid-border: rgba(71, 205, 137, 0.32);
+
+  --status-lapsed: #cbd5e1;
+  --status-lapsed-bg: rgba(148, 163, 184, 0.16);
+  --status-lapsed-border: rgba(148, 163, 184, 0.3);
+}

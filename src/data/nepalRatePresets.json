@@ -1,0 +1,344 @@
+{
+  "schemaVersion": "1.0",
+  "generatedDate": "2026-12-27",
+  "currency": "NPR",
+  "unit": "per_1000_sum_assured",
+  "note": "Publicly declared bonus rates (FY 2081/82 approved notices, with FY 2082/83 updates where noted) and listed premium ranges. Full age-by-term tabular rate matrices are not published online by Nepali insurers; keep tabularRates empty or flagged unverified until imported from official agent brochures/PDFs.",
+  "plans": [
+    {
+      "id": "lic-nepal-jeevan-labh",
+      "planName": "Jeevan Labh",
+      "company": "LIC Nepal",
+      "category": "Endowment (PPT = Term - 5)",
+      "sourceFiscalYear": "FY 2081/82",
+      "isVerified": true,
+      "tabularRatesVerified": false,
+      "monthlyFactor": null,
+      "quarterlyFactor": null,
+      "halfYearlyFactor": null,
+      "bonusPer1000ByTerm": {
+        "10": 51,
+        "15": 53,
+        "20": 55,
+        "25": 57
+      },
+      "bonusPer1000Default": 53,
+      "listedPremiumRangePer1000": {
+        "min": 47.35,
+        "max": 221.53
+      },
+      "loanPercentOfSurrender": 90,
+      "minCompletedYearsForLoanOrSurrender": 3,
+      "lateFeeAnnualPercent": null,
+      "tabularRates": [],
+      "surrenderPercentByYear": {}
+    },
+    {
+      "id": "lic-nepal-jeevan-anand",
+      "planName": "Jeevan Anand",
+      "company": "LIC Nepal",
+      "category": "Whole Life + Endowment",
+      "sourceFiscalYear": "FY 2081/82",
+      "isVerified": true,
+      "tabularRatesVerified": false,
+      "monthlyFactor": null,
+      "quarterlyFactor": null,
+      "halfYearlyFactor": null,
+      "bonusPer1000Range": {
+        "min": 50,
+        "max": 55
+      },
+      "listedPremiumRangePer1000": null,
+      "loanPercentOfSurrender": 90,
+      "minCompletedYearsForLoanOrSurrender": 3,
+      "lateFeeAnnualPercent": null,
+      "tabularRates": [],
+      "surrenderPercentByYear": {}
+    },
+    {
+      "id": "lic-nepal-new-jeevan-tarang",
+      "planName": "New Jeevan Tarang",
+      "company": "LIC Nepal",
+      "category": "Whole Life",
+      "sourceFiscalYear": "FY 2081/82",
+      "isVerified": true,
+      "tabularRatesVerified": false,
+      "monthlyFactor": null,
+      "quarterlyFactor": null,
+      "halfYearlyFactor": null,
+      "bonusPer1000ByPPT": {
+        "10": 50,
+        "15": 51,
+        "20": 55
+      },
+      "listedPremiumRangePer1000": {
+        "min": 63.09,
+        "max": 131.45
+      },
+      "loanPercentOfSurrender": 90,
+      "minCompletedYearsForLoanOrSurrender": 3,
+      "lateFeeAnnualPercent": null,
+      "tabularRates": [],
+      "surrenderPercentByYear": {}
+    },
+    {
+      "id": "lic-nepal-dhan-bristi",
+      "planName": "Dhan Bristi",
+      "company": "LIC Nepal",
+      "category": "Money Back (10 & 15 yrs)",
+      "sourceFiscalYear": "FY 2081/82",
+      "isVerified": true,
+      "tabularRatesVerified": false,
+      "monthlyFactor": null,
+      "quarterlyFactor": null,
+      "halfYearlyFactor": null,
+      "bonusPer1000Range": {
+        "min": 53,
+        "max": 56
+      },
+      "listedPremiumRangePer1000": {
+        "min": 87.79,
+        "max": 150.32
+      },
+      "loanPercentOfSurrender": 90,
+      "minCompletedYearsForLoanOrSurrender": 3,
+      "lateFeeAnnualPercent": null,
+      "tabularRates": [],
+      "surrenderPercentByYear": {}
+    },
+    {
+      "id": "lic-nepal-amulya-jeevan",
+      "planName": "Amulya Jeevan",
+      "company": "LIC Nepal",
+      "category": "Term Plan (Non-Participating)",
+      "sourceFiscalYear": "FY 2081/82",
+      "isVerified": true,
+      "tabularRatesVerified": false,
+      "monthlyFactor": null,
+      "quarterlyFactor": null,
+      "halfYearlyFactor": null,
+      "bonusPer1000Default": 0,
+      "listedPremiumRangePer1000": {
+        "min": 3.41,
+        "max": 31.95
+      },
+      "loanPercentOfSurrender": null,
+      "lateFeeAnnualPercent": null,
+      "tabularRates": [],
+      "surrenderPercentByYear": {}
+    },
+    {
+      "id": "lic-nepal-baal-unnati",
+      "planName": "Baal Unnati",
+      "company": "LIC Nepal",
+      "category": "Child Plan (Without Profit)",
+      "sourceFiscalYear": "FY 2081/82",
+      "isVerified": true,
+      "tabularRatesVerified": false,
+      "monthlyFactor": null,
+      "quarterlyFactor": null,
+      "halfYearlyFactor": null,
+      "guaranteedAdditionPer1000ByTermRange": {
+        "8-14": 55,
+        "15-25": 60
+      },
+      "listedPremiumRangePer1000": null,
+      "loanPercentOfSurrender": 90,
+      "minCompletedYearsForLoanOrSurrender": 3,
+      "lateFeeAnnualPercent": null,
+      "tabularRates": [],
+      "surrenderPercentByYear": {}
+    },
+    {
+      "id": "nepal-life-standard-endowment",
+      "planName": "Standard Endowment (Surakshit Jeevan, Jeevan Jyoti, Grameen Sawadhik, Jeevan Laxmi, Anmol Jeevan, Jeevan Uday)",
+      "company": "Nepal Life Insurance",
+      "category": "Endowment",
+      "sourceFiscalYear": "FY 2081/82",
+      "isVerified": true,
+      "tabularRatesVerified": false,
+      "bonusPer1000ByTermRange": {
+        "0-20": 60,
+        "21-25": 70,
+        "26+": 82
+      },
+      "loanPercentOfSurrender": 90,
+      "lateFeeAnnualPercent": null,
+      "tabularRates": [],
+      "surrenderPercentByYear": {}
+    },
+    {
+      "id": "nepal-life-naulo-surakshit-ketaketi",
+      "planName": "Naulo Surakshit & Naulo Ketaketi",
+      "company": "Nepal Life Insurance",
+      "category": "Endowment / Child Plan",
+      "sourceFiscalYear": "FY 2081/82",
+      "isVerified": true,
+      "tabularRatesVerified": false,
+      "bonusPer1000ByTermRange": {
+        "0-20": 65,
+        "21-25": 72,
+        "26+": 82
+      },
+      "loanPercentOfSurrender": 90,
+      "lateFeeAnnualPercent": null,
+      "tabularRates": [],
+      "surrenderPercentByYear": {}
+    },
+    {
+      "id": "nepal-life-sunaulo-bhavishya",
+      "planName": "Sunaulo Bhavishya (Option 1 & 2)",
+      "company": "Nepal Life Insurance",
+      "category": "Endowment",
+      "sourceFiscalYear": "FY 2081/82",
+      "isVerified": true,
+      "tabularRatesVerified": false,
+      "bonusPer1000ByTermRange": {
+        "0-19": 60,
+        "20-25": 62,
+        "26+": 65
+      },
+      "loanPercentOfSurrender": 90,
+      "lateFeeAnnualPercent": null,
+      "tabularRates": [],
+      "surrenderPercentByYear": {}
+    },
+    {
+      "id": "nepal-life-ketaketi-sunaulo-bhavishya",
+      "planName": "Ketaketi Sunaulo Bhavishya",
+      "company": "Nepal Life Insurance",
+      "category": "Child Plan",
+      "sourceFiscalYear": "FY 2081/82",
+      "isVerified": true,
+      "tabularRatesVerified": false,
+      "bonusPer1000ByTermRange": {
+        "0-19": 60,
+        "20-25": 62
+      },
+      "loanPercentOfSurrender": 90,
+      "lateFeeAnnualPercent": null,
+      "tabularRates": [],
+      "surrenderPercentByYear": {}
+    },
+    {
+      "id": "nepal-life-money-back",
+      "planName": "Money Back / Anticipated (Jeevan Samriddhi, Dhan Barsha, Jeevan Unnati, Sadabahar)",
+      "company": "Nepal Life Insurance",
+      "category": "Money Back",
+      "sourceFiscalYear": "FY 2081/82",
+      "isVerified": true,
+      "tabularRatesVerified": false,
+      "bonusPer1000Default": 56,
+      "loanPercentOfSurrender": 90,
+      "lateFeeAnnualPercent": null,
+      "tabularRates": [],
+      "surrenderPercentByYear": {}
+    },
+    {
+      "id": "nepal-life-whole-life-endowment",
+      "planName": "Jeevan Sahara & Jeevan Sarathi",
+      "company": "Nepal Life Insurance",
+      "category": "Whole Life & Endowment",
+      "sourceFiscalYear": "FY 2081/82",
+      "isVerified": true,
+      "tabularRatesVerified": false,
+      "bonusPer1000ByPlan": {
+        "Jeevan Sahara (26+ yrs)": {
+          "min": 82,
+          "max": 85
+        },
+        "Jeevan Sarathi": {
+          "min": 62,
+          "max": 85
+        }
+      },
+      "loanPercentOfSurrender": 90,
+      "lateFeeAnnualPercent": null,
+      "tabularRates": [],
+      "surrenderPercentByYear": {}
+    }
+  ],
+  "otherInsurersBonusRanges": [
+    {
+      "company": "National Life Insurance",
+      "sourceFiscalYear": "FY 2082/83",
+      "bonusPer1000Range": {
+        "min": 59,
+        "max": 85
+      },
+      "notes": "Endowment/traditional plans up to 85/1,000"
+    },
+    {
+      "company": "SuryaJyoti Life",
+      "sourceFiscalYear": "FY 2081/82",
+      "bonusPer1000Range": {
+        "min": 40,
+        "max": 90
+      },
+      "notes": "Chaurasi Puja up to 90/1,000"
+    },
+    {
+      "company": "Himalayan Life",
+      "sourceFiscalYear": "FY 2081/82",
+      "bonusPer1000Range": {
+        "min": 30,
+        "max": 86
+      },
+      "notes": "Endowment & Whole Life (PJS): 40 (0-9 yrs), 72, up to 86 (25+ yrs); LE/CE: 33-75"
+    },
+    {
+      "company": "IME Life",
+      "sourceFiscalYear": "FY 2081/82",
+      "bonusPer1000Range": {
+        "min": 22,
+        "max": 80
+      },
+      "notes": "Endowment/Child: 52 (20-24 yrs), 67 (25-29 yrs), 70 (30+ yrs)"
+    },
+    {
+      "company": "Citizen Life",
+      "sourceFiscalYear": "FY 2081/82",
+      "bonusPer1000Range": {
+        "min": 25,
+        "max": 80
+      },
+      "notes": "Citizen Bal Bhavishya: 44 (10-14 yrs), 47 (15-19 yrs), 52 (20-24 yrs), 67 (25-29 yrs)"
+    },
+    {
+      "company": "Asian Life",
+      "sourceFiscalYear": "FY 2081/82",
+      "bonusPer1000Range": {
+        "min": 38,
+        "max": 75
+      },
+      "notes": "Endowment & Whole Life 25+ yrs: 75 (some plans add NPR 6 terminal bonus)"
+    },
+    {
+      "company": "MetLife Nepal",
+      "sourceFiscalYear": "FY 2081/82",
+      "bonusPer1000Range": {
+        "min": 40,
+        "max": 70
+      },
+      "notes": "Standard endowment & education protection plans"
+    },
+    {
+      "company": "Reliable Nepal Life",
+      "sourceFiscalYear": "FY 2081/82",
+      "bonusPer1000Range": {
+        "min": 20,
+        "max": 75
+      },
+      "notes": "Higher rates on long-term traditional plans"
+    },
+    {
+      "company": "Sanima Reliance Life",
+      "sourceFiscalYear": "FY 2081/82",
+      "bonusPer1000Range": {
+        "min": 19,
+        "max": 70
+      },
+      "notes": "Highest on whole life & long-duration policies"
+    }
+  ]
+}
