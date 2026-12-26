@@ -29,12 +29,16 @@ Agents have to remember who owes what, and when. BimaSaathi puts due premiums, c
 
 <table>
   <tr>
-    <td width="50%"><img src="https://github.com/user-attachments/assets/82b91149-8916-43ec-b1da-0701363bfe1e" alt="BimaSaathi screenshot 1" width="100%" /></td>
-    <td width="50%"><img src="https://github.com/user-attachments/assets/f67f6b97-9d8c-4475-a0ac-a364a34d0b90" alt="BimaSaathi screenshot 2" width="100%" /></td>
+    <td width="50%"><img width="1919" height="1079" alt="Screenshot 2026-12-27 000757" src="https://github.com/user-attachments/assets/f999fb60-27bd-4c64-90ac-f1ab933c77a6" />
+</td>
+    <td width="50%"><img width="1919" height="1079" alt="Screenshot 2026-12-27 000807" src="https://github.com/user-attachments/assets/2eea5480-66c2-49f9-9f37-c927bcbf9456" />
+</td>
   </tr>
   <tr>
-    <td width="50%"><img src="https://github.com/user-attachments/assets/895c9a59-5ff9-421a-9e53-82c4edfe1446" alt="BimaSaathi screenshot 3" width="100%" /></td>
-    <td width="50%"><img src="https://github.com/user-attachments/assets/42caf52e-0a9b-4ca3-963e-5d68ae339620" alt="BimaSaathi screenshot 4" width="100%" /></td>
+     <td width="50%"><img width="1919" height="1079" alt="Screenshot 2026-12-27 000812" src="https://github.com/user-attachments/assets/6e8bdcb0-3cb1-4765-8a45-a0e33f3b159a" />
+</td>
+     <td width="50%"><img width="1919" height="1079" alt="Screenshot 2026-12-27 000946" src="https://github.com/user-attachments/assets/53038aa2-e7fa-4909-a8bc-6bd67bfe4714" />
+</td>
   </tr>
 </table>
 
