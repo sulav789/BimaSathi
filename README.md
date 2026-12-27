@@ -5,13 +5,11 @@
 <br />
 
 **Track clients, premiums and sales targets. No server, no account.**
-
-[![Download APK](https://img.shields.io/badge/Download-Android_APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)]([https://github.com/sulav789/BimaSaathi/releases/latest](https://github.com/sulav789/BimaSathi/releases/tag/1.0.0))
+[![Download APK](https://img.shields.io/badge/Download-Android_APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/sulav789/BimaSaathi/releases/latest)
 [![Open Web App](https://img.shields.io/badge/Open-Web_App-002F87?style=for-the-badge&logo=googlechrome&logoColor=white)](https://bimaasathi.vercel.app/)
 
-
-
-[![Release](https://img.shields.io/github/v/release/sulav789/BimaSaathi)](https://github.com/sulav789/BimaSaathi/releases)
+[![CI](https://github.com/sulav789/BimaSaathi/actions/workflows/ci.yml/badge.svg)](https://github.com/sulav789/BimaSaathi/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/sulav789/BimaSaathi)](https://github.com/sulav789/BimaSathi/releases/tag/1.0.0)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)
 ![Capacitor](https://img.shields.io/badge/Capacitor-7-119EFF?logo=capacitor&logoColor=white)
