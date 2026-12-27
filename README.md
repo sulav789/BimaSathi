@@ -6,7 +6,7 @@
 
 **Track clients, premiums and sales targets. No server, no account.**
 
-[![Download APK](https://img.shields.io/badge/Download-Android_APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/sulav789/BimaSaathi/releases/latest)
+[![Download APK](https://img.shields.io/badge/Download-Android_APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)]([https://github.com/sulav789/BimaSaathi/releases/latest](https://github.com/sulav789/BimaSathi/releases/tag/1.0.0))
 [![Open Web App](https://img.shields.io/badge/Open-Web_App-002F87?style=for-the-badge&logo=googlechrome&logoColor=white)](https://bimaasathi.vercel.app/)
 
 
