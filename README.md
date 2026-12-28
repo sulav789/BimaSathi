@@ -189,3 +189,13 @@ Found a bug or have an idea? [Open an issue](https://github.com/sulav789/BimaSaa
 ## Author
 
 **Sulav Thakur** · [GitHub](https://github.com/sulav789) · [Instagram](https://www.instagram.com/5u14v/) · [X](https://x.com/sulavt47_) · <sulavthakur83@gmail.com>
+
+## License
+
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+
+Copyright (c) 2026 Sulav Thakur. All rights reserved.
+
+No permission is granted to copy, modify, distribute, sublicense or sell this
+software or its source code without prior written permission from the
+copyright holder.
