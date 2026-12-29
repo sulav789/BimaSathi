@@ -185,3 +185,12 @@ export async function deleteSnapshotsById(ids: string[]): Promise<void> {
   await Promise.all(ids.map((id) => tx.store.delete(id)));
   await tx.done;
 }
+
+/** Permanently erases all local IndexedDB stores (used after explicit ERASE confirmation). */
+export async function eraseAllLocalData(): Promise<void> {
+  const db = await getDB();
+  const stores = [...COLLECTION_NAMES, 'snapshots'] as const;
+  const tx = db.transaction(stores, 'readwrite');
+  await Promise.all(stores.map((name) => tx.objectStore(name).clear()));
+  await tx.done;
+}

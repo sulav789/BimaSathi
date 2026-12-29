@@ -109,6 +109,7 @@ export interface PinConfig {
   salt: string;         // Hex-encoded random salt
   hash: string;         // Hex-encoded SHA-256 salted hash
   autoLockMinutes: number; // 0 = immediate/on background, 1, 5, 15, 30
+  length?: number;      // 4 to 6 digits (undefined for legacy PINs)
 }
 
 export interface MessageTemplates {

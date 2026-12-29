@@ -249,8 +249,8 @@ export function TargetsScreen({
         </div>
       )}
 
-      {showModal && (
-        <ModalPortal>
+      <ModalPortal open={showModal} onClose={() => setShowModal(false)}>
+        {showModal && (
         <div className="modal-backdrop" onClick={() => setShowModal(false)}>
           <form className="modal-sheet" onClick={(e) => e.stopPropagation()} onSubmit={handleSubmit}>
             <div className="modal-header">
@@ -362,8 +362,8 @@ export function TargetsScreen({
             </div>
           </form>
         </div>
-        </ModalPortal>
-      )}
+        )}
+      </ModalPortal>
     </>
   );
 }

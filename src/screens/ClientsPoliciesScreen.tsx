@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
+import NepaliDate from 'nepali-date-converter';
 import {
   AlertTriangle,
   Check,
+  ChevronDown,
+  ChevronUp,
   Edit3,
   FileText,
   MessageCircle,
@@ -103,6 +106,9 @@ export function ClientsPoliciesScreen({
   const [companyFilter, setCompanyFilter] = useState<string>('all');
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
   const [showClientModal, setShowClientModal] = useState(false);
+  const [showMoreClientFields, setShowMoreClientFields] = useState(false);
+  const [dobMode, setDobMode] = useState<'AD' | 'BS'>(settings.dateFormat === 'BS' ? 'BS' : 'AD');
+  const [dobBsText, setDobBsText] = useState('');
   const [showPolicyModal, setShowPolicyModal] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<{
     type: 'client' | 'policy';
@@ -299,11 +305,25 @@ export function ClientsPoliciesScreen({
 
   const openNewClient = () => {
     setFormError('');
+    setShowMoreClientFields(false);
+    setDobBsText('');
     setShowClientModal(true);
   };
 
   const openEditClient = (c: Client) => {
     setFormError('');
+    setShowMoreClientFields(Boolean(c.address || c.dateOfBirth || c.occupation || c.nomineeName));
+    if (c.dateOfBirth) {
+      try {
+        const [y, m, d] = c.dateOfBirth.split('-').map(Number);
+        const bs = new NepaliDate(new Date(y, m - 1, d));
+        setDobBsText(`${bs.getYear()}-${String(bs.getMonth() + 1).padStart(2, '0')}-${String(bs.getDate()).padStart(2, '0')}`);
+      } catch {
+        setDobBsText('');
+      }
+    } else {
+      setDobBsText('');
+    }
     setClientForm({
       id: c.id,
       fullName: c.fullName,
@@ -362,6 +382,22 @@ export function ClientsPoliciesScreen({
       return;
     }
 
+    let resolvedDob = clientForm.dateOfBirth || undefined;
+    if (dobMode === 'BS' && dobBsText.trim()) {
+      const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(dobBsText.trim());
+      if (!m) {
+        setFormError(isNe ? 'मान्य बि.सं. जन्म मिति (YYYY-MM-DD) हाल्नुहोस्।' : 'Enter valid BS Date of Birth (YYYY-MM-DD).');
+        return;
+      }
+      try {
+        const ad = new NepaliDate(Number(m[1]), Number(m[2]) - 1, Number(m[3])).toJsDate();
+        resolvedDob = `${ad.getFullYear()}-${String(ad.getMonth() + 1).padStart(2, '0')}-${String(ad.getDate()).padStart(2, '0')}`;
+      } catch {
+        setFormError(isNe ? 'बि.सं. मिति मान्य छैन।' : 'Invalid BS date.');
+        return;
+      }
+    }
+
     const saved = await onSaveClient({
       id: clientForm.id,
       fullName: clientForm.fullName.trim(),
@@ -369,7 +405,7 @@ export function ClientsPoliciesScreen({
       phone: clientForm.phone.trim(),
       email: clientForm.email.trim() || undefined,
       address: clientForm.address.trim() || undefined,
-      dateOfBirth: clientForm.dateOfBirth || undefined,
+      dateOfBirth: resolvedDob,
       occupation: clientForm.occupation.trim() || undefined,
       nomineeName: clientForm.nomineeName.trim() || undefined,
       nomineeRelation: clientForm.nomineeRelation.trim() || undefined,
@@ -566,7 +602,7 @@ export function ClientsPoliciesScreen({
           </button>
         </div>
 
-        {viewMode === 'policies' && (
+        {viewMode === 'policies' && policies.length > 0 && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
             <select
               className="chip-btn"
@@ -1142,8 +1178,8 @@ export function ClientsPoliciesScreen({
       </div>
 
       {/* Mobile/Tablet Client Details Bottom-Sheet Modal */}
-      {selectedClient && (
-        <ModalPortal>
+      <ModalPortal open={Boolean(selectedClient)} onClose={() => setSelectedClientId(null)}>
+        {selectedClient && (
         <div className="modal-backdrop crm-modal-mobile-only" onClick={() => setSelectedClientId(null)}>
           <div className="modal-sheet" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
@@ -1275,12 +1311,12 @@ export function ClientsPoliciesScreen({
             </div>
           </div>
         </div>
-        </ModalPortal>
-      )}
+        )}
+      </ModalPortal>
 
       {/* Add/Edit Client Modal */}
-      {showClientModal && (
-        <ModalPortal>
+      <ModalPortal open={showClientModal} onClose={() => setShowClientModal(false)}>
+        {showClientModal && (
         <div className="modal-backdrop" onClick={() => setShowClientModal(false)}>
           <form
             className="modal-sheet"
@@ -1331,15 +1367,6 @@ export function ClientsPoliciesScreen({
                 />
               </label>
               <label className="form-field">
-                <span className="form-label">पुरा नाम (नेपाली)</span>
-                <input
-                  className="input"
-                  value={clientForm.fullNameNe}
-                  onChange={(e) => updateClientDraft({ ...clientForm, fullNameNe: e.target.value })}
-                  placeholder="जस्तै: सीता शर्मा"
-                />
-              </label>
-              <label className="form-field">
                 <span className="form-label">Phone *</span>
                 <input
                   className="input"
@@ -1351,52 +1378,95 @@ export function ClientsPoliciesScreen({
                   required
                 />
               </label>
-              <label className="form-field">
-                <span className="form-label">Date of Birth (AD)</span>
+              <label className="form-field" style={{ gridColumn: '1 / -1' }}>
+                <span className="form-label">पुरा नाम (नेपाली)</span>
                 <input
                   className="input"
-                  type="date"
-                  value={clientForm.dateOfBirth}
-                  onChange={(e) => updateClientDraft({ ...clientForm, dateOfBirth: e.target.value })}
-                />
-              </label>
-              <label className="form-field">
-                <span className="form-label">Address</span>
-                <input
-                  className="input"
-                  value={clientForm.address}
-                  onChange={(e) => updateClientDraft({ ...clientForm, address: e.target.value })}
-                  placeholder="City / District"
-                />
-              </label>
-              <label className="form-field">
-                <span className="form-label">Occupation</span>
-                <input
-                  className="input"
-                  value={clientForm.occupation}
-                  onChange={(e) => updateClientDraft({ ...clientForm, occupation: e.target.value })}
-                />
-              </label>
-              <label className="form-field">
-                <span className="form-label">Nominee Name</span>
-                <input
-                  className="input"
-                  value={clientForm.nomineeName}
-                  onChange={(e) => updateClientDraft({ ...clientForm, nomineeName: e.target.value })}
-                />
-              </label>
-              <label className="form-field">
-                <span className="form-label">Nominee Relation</span>
-                <input
-                  className="input"
-                  value={clientForm.nomineeRelation}
-                  onChange={(e) =>
-                    updateClientDraft({ ...clientForm, nomineeRelation: e.target.value })
-                  }
-                  placeholder="Spouse / Child / Parent"
+                  value={clientForm.fullNameNe}
+                  onChange={(e) => updateClientDraft({ ...clientForm, fullNameNe: e.target.value })}
+                  placeholder="जस्तै: सीता शर्मा"
                 />
               </label>
             </div>
+
+            <button
+              type="button"
+              className="link-btn"
+              style={{ alignSelf: 'flex-start', paddingLeft: 0 }}
+              onClick={() => setShowMoreClientFields((v) => !v)}
+            >
+              {showMoreClientFields ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              <span>{isNe ? 'थप विवरण' : 'More details'}</span>
+            </button>
+
+            {showMoreClientFields && (
+              <div className="form-grid cols-2">
+                <div className="form-field">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span className="form-label">Date of Birth ({dobMode})</span>
+                    <button
+                      type="button"
+                      className="link-btn"
+                      style={{ padding: '2px 6px', fontSize: '0.75rem' }}
+                      onClick={() => setDobMode((m) => (m === 'BS' ? 'AD' : 'BS'))}
+                    >
+                      {dobMode === 'BS' ? 'Use AD' : 'Use BS'}
+                    </button>
+                  </div>
+                  {dobMode === 'BS' ? (
+                    <input
+                      className="input"
+                      value={dobBsText}
+                      onChange={(e) => setDobBsText(e.target.value)}
+                      placeholder="YYYY-MM-DD (e.g. 2052-04-15)"
+                    />
+                  ) : (
+                    <input
+                      className="input"
+                      type="date"
+                      value={clientForm.dateOfBirth}
+                      onChange={(e) => updateClientDraft({ ...clientForm, dateOfBirth: e.target.value })}
+                    />
+                  )}
+                </div>
+                <label className="form-field">
+                  <span className="form-label">Address</span>
+                  <input
+                    className="input"
+                    value={clientForm.address}
+                    onChange={(e) => updateClientDraft({ ...clientForm, address: e.target.value })}
+                    placeholder="City / District"
+                  />
+                </label>
+                <label className="form-field">
+                  <span className="form-label">Occupation</span>
+                  <input
+                    className="input"
+                    value={clientForm.occupation}
+                    onChange={(e) => updateClientDraft({ ...clientForm, occupation: e.target.value })}
+                  />
+                </label>
+                <label className="form-field">
+                  <span className="form-label">Nominee Name</span>
+                  <input
+                    className="input"
+                    value={clientForm.nomineeName}
+                    onChange={(e) => updateClientDraft({ ...clientForm, nomineeName: e.target.value })}
+                  />
+                </label>
+                <label className="form-field" style={{ gridColumn: '1 / -1' }}>
+                  <span className="form-label">Nominee Relation</span>
+                  <input
+                    className="input"
+                    value={clientForm.nomineeRelation}
+                    onChange={(e) =>
+                      updateClientDraft({ ...clientForm, nomineeRelation: e.target.value })
+                    }
+                    placeholder="Spouse / Child / Parent"
+                  />
+                </label>
+              </div>
+            )}
             </div>
 
             <div className="modal-footer">
@@ -1414,12 +1484,12 @@ export function ClientsPoliciesScreen({
             </div>
           </form>
         </div>
-        </ModalPortal>
-      )}
+        )}
+      </ModalPortal>
 
       {/* Add/Edit Policy Modal */}
-      {showPolicyModal && (
-        <ModalPortal>
+      <ModalPortal open={showPolicyModal} onClose={() => setShowPolicyModal(false)}>
+        {showPolicyModal && (
         <div className="modal-backdrop" onClick={() => setShowPolicyModal(false)}>
           <form
             className="modal-sheet"
@@ -1661,12 +1731,12 @@ export function ClientsPoliciesScreen({
             </div>
           </form>
         </div>
-        </ModalPortal>
-      )}
+        )}
+      </ModalPortal>
 
       {/* Confirm Delete Dialog */}
-      {confirmDelete && (
-        <ModalPortal>
+      <ModalPortal open={Boolean(confirmDelete)} onClose={() => setConfirmDelete(null)}>
+        {confirmDelete && (
         <div className="modal-backdrop" onClick={() => setConfirmDelete(null)}>
           <div className="modal-sheet" style={{ maxWidth: 420 }} onClick={(e) => e.stopPropagation()}>
             <h2 className="modal-title">
@@ -1711,8 +1781,8 @@ export function ClientsPoliciesScreen({
             </div>
           </div>
         </div>
-        </ModalPortal>
-      )}
+        )}
+      </ModalPortal>
     </>
   );
 }

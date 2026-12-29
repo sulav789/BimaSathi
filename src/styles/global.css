@@ -1202,16 +1202,19 @@ textarea {
   border-color: var(--status-lapsed-border);
 }
 
-/* Segmented Tabs */
+/* Segmented Tabs (scrollable without clipping on mobile) */
 .tabs {
-  display: inline-flex;
+  display: flex;
   gap: 4px;
   padding: 4px;
   border-radius: var(--radius-sm);
   background: var(--surface-muted);
   border: 1px solid var(--border);
   overflow-x: auto;
+  overflow-y: hidden;
+  width: 100%;
   max-width: 100%;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
 
@@ -1220,6 +1223,7 @@ textarea {
 }
 
 .tab-btn {
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -1233,7 +1237,11 @@ textarea {
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) ease, transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+
+.tab-btn:active {
+  transform: scale(0.97);
 }
 
 .tab-btn:hover {
@@ -1968,74 +1976,195 @@ textarea {
   margin: 4px 0;
 }
 
-/* Vault PIN Screen */
-.pin-screen {
+/* Full-Screen PIN Lock Screen (No Card, Built-in Keypad) */
+.pin-fullscreen {
   min-height: 100dvh;
-  display: grid;
-  place-items: center;
-  padding: 20px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
   background:
-    radial-gradient(circle at 50% 0%, var(--primary-soft) 0%, transparent 55%),
+    radial-gradient(circle at 50% 8%, var(--primary-soft) 0%, transparent 52%),
     var(--bg);
+  overflow-y: auto;
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
 }
 
-.pin-card {
+.pin-fullscreen.is-unlocking {
+  opacity: 0;
+  transform: scale(0.98);
+}
+
+.pin-stage {
   width: 100%;
-  max-width: 380px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 28px 24px;
-  box-shadow: var(--shadow-md);
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.pin-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
 }
 
-.pin-logo {
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-md);
-  background: #ffffff;
-  border: 1px solid var(--border);
-  margin: 0 auto 14px;
-  display: grid;
-  place-items: center;
+.pin-lock-svg {
+  margin-bottom: 10px;
+}
+
+.pin-title {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.pin-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--text-subtle);
 }
 
 .pin-dots {
   display: flex;
   justify-content: center;
-  gap: 10px;
-  margin: 18px 0 12px;
+  gap: 14px;
+  margin: 18px 0 6px;
 }
 
 .pin-dot {
-  width: 12px;
-  height: 12px;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
   border: 1.5px solid var(--border-strong);
-  transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
 
 .pin-dot.filled {
   background: var(--primary);
   border-color: var(--primary);
-  transform: scale(1.1);
+  transform: scale(1.2);
 }
 
-.pin-input {
-  text-align: center;
-  font-size: 1.35rem;
-  letter-spacing: 0.45em;
-  font-weight: 700;
-  min-height: 48px;
+@keyframes pin-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-10px, 0, 0); }
+  40% { transform: translate3d(10px, 0, 0); }
+  60% { transform: translate3d(-7px, 0, 0); }
+  80% { transform: translate3d(7px, 0, 0); }
+}
+
+.pin-dots.is-shaking {
+  animation: pin-shake 300ms var(--ease-out);
+}
+
+.pin-error-slot {
+  min-height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pin-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 14px 20px;
+  justify-content: center;
+  align-items: center;
+}
+
+.pin-key {
+  width: clamp(64px, 19vw, 76px);
+  height: clamp(64px, 19vw, 76px);
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.5rem;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 120ms var(--ease-out), background 120ms ease, border-color 120ms ease;
+}
+
+.pin-key:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+.pin-key:active:not(:disabled) {
+  transform: scale(0.91);
+  background: var(--primary-soft);
+}
+
+.pin-key:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pin-key.is-action {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-muted);
+}
+
+.pin-key-spacer {
+  width: clamp(64px, 19vw, 76px);
+  height: clamp(64px, 19vw, 76px);
+}
+
+.pin-forgot-btn {
+  margin-top: 2px;
+  font-size: 0.86rem;
+}
+
+@media (max-height: 620px) {
+  .pin-stage {
+    gap: 10px;
+  }
+  .pin-lock-svg {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 4px;
+  }
+  .pin-dots {
+    margin: 10px 0 4px;
+  }
+  .pin-keypad {
+    gap: 10px 16px;
+  }
+  .pin-key,
+  .pin-key-spacer {
+    width: 56px;
+    height: 56px;
+    font-size: 1.28rem;
+  }
 }
 
 /* ==========================================================================
    ANIMATIONS & REDUCED MOTION
    ========================================================================== */
 
-@keyframes screen-enter {
-  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+@keyframes screen-slide-right {
+  from { opacity: 0; transform: translate3d(24px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes screen-slide-left {
+  from { opacity: 0; transform: translate3d(-24px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes card-stagger-in {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
@@ -2070,7 +2199,26 @@ textarea {
   gap: var(--space-5);
   width: 100%;
   min-width: 0;
-  animation: screen-enter 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.screen-stage.slide-forward {
+  animation: screen-slide-right var(--dur-base) var(--ease-out) backwards;
+}
+
+.screen-stage.slide-back {
+  animation: screen-slide-left var(--dur-base) var(--ease-out) backwards;
+}
+
+.stagger-1 {
+  animation: card-stagger-in var(--dur-base) var(--ease-out) 30ms backwards;
+}
+
+.stagger-2 {
+  animation: card-stagger-in var(--dur-base) var(--ease-out) 75ms backwards;
+}
+
+.stagger-3 {
+  animation: card-stagger-in var(--dur-base) var(--ease-out) 120ms backwards;
 }
 
 .sheet-backdrop {
@@ -2083,7 +2231,7 @@ textarea {
 }
 
 .sheet-panel {
-  animation: bottom-sheet-up 230ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: bottom-sheet-up var(--dur-sheet) var(--ease-out) both;
 }
 
 .sheet-backdrop.closing .sheet-panel {
@@ -2095,23 +2243,64 @@ textarea {
 }
 
 .modal-sheet {
-  animation: bottom-sheet-up 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform: translate3d(0, var(--modal-drag-y, 0px), 0);
+  animation: bottom-sheet-up var(--dur-sheet) var(--ease-out) both;
+}
+
+.modal-portal-closing .modal-backdrop {
+  animation: backdrop-fade-out 180ms ease-in both;
+  pointer-events: none;
+}
+
+.modal-portal-closing .modal-sheet {
+  animation: bottom-sheet-down 180ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
 .toast {
-  animation: toast-pop-up 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: toast-pop-up 190ms var(--ease-out) both;
+}
+
+/* Sliding active indicator on mobile bottom nav */
+.bottom-nav-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 20%;
+  height: 2.5px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.bottom-nav-indicator::after {
+  content: '';
+  width: 28px;
+  height: 100%;
+  border-radius: 0 0 3px 3px;
+  background: var(--primary);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .screen-stage,
+  .screen-stage.slide-forward,
+  .screen-stage.slide-back,
+  .stagger-1,
+  .stagger-2,
+  .stagger-3,
   .sheet-backdrop,
   .sheet-backdrop.closing,
   .sheet-panel,
   .sheet-backdrop.closing .sheet-panel,
   .modal-backdrop,
   .modal-sheet,
+  .modal-portal-closing .modal-backdrop,
+  .modal-portal-closing .modal-sheet,
+  .pin-dots.is-shaking,
+  .bottom-nav-indicator,
   .toast {
     animation: none !important;
+    transition: none !important;
   }
 }
 

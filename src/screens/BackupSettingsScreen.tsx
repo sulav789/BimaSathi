@@ -169,6 +169,7 @@ export function BackupSettingsScreen({
         enabled: true,
         salt: creds.salt,
         hash: creds.hash,
+        length: newPin.length,
       },
     });
     setNewPin('');
@@ -178,7 +179,7 @@ export function BackupSettingsScreen({
 
   const handleDisablePin = async () => {
     await onUpdateSettings({
-      pin: { ...settings.pin, enabled: false, salt: '', hash: '' },
+      pin: { ...settings.pin, enabled: false, salt: '', hash: '', length: undefined },
     });
     onNotify(isNe ? 'पिन लक हटाइयो।' : 'PIN lock disabled.');
   };

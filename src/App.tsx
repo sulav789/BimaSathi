@@ -6,7 +6,6 @@ import {
   Calculator,
   CalendarClock,
   CheckCircle2,
-  Globe,
   LayoutDashboard,
   Menu,
   Moon,
@@ -35,6 +34,8 @@ import { TargetsScreen } from './screens/TargetsScreen';
 import { BackupSettingsScreen } from './screens/BackupSettingsScreen';
 import { PinLockScreen } from './components/PinLockScreen';
 import { SidebarSocialFooter } from './components/SidebarSocialFooter';
+import { WelcomeFlow } from './components/WelcomeFlow';
+import { closeTopModal } from './components/ModalPortal';
 
 type ScreenId = 'dashboard' | 'due' | 'clients' | 'calculator' | 'targets' | 'settings';
 
@@ -59,11 +60,19 @@ export function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [locked, setLocked] = useState(false);
+  const [onboarded, setOnboarded] = useState(() => {
+    try {
+      return localStorage.getItem('bimasaathi-onboarded') === '1';
+    } catch {
+      return false;
+    }
+  });
   const [toast, setToast] = useState<{ message: string; undo?: () => void } | null>(null);
   const [openAddPolicySignal, setOpenAddPolicySignal] = useState(0);
   const [isOnline, setIsOnline] = useState(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
+  const initialLockCheckedRef = useRef(false);
   const lastActivityRef = useRef<number>(Date.now());
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -119,7 +128,7 @@ export function App() {
     }
   };
 
-  // Apply theme & sync mobile/Android theme-color meta
+  // Apply theme & sync mobile/Android status bar + theme-color meta
   useEffect(() => {
     const resolved =
       settings.theme === 'system'
@@ -132,12 +141,17 @@ export function App() {
     if (metaTheme) {
       metaTheme.setAttribute('content', resolved === 'dark' ? '#0D1713' : '#F4F6F2');
     }
+    (window as unknown as { BimaStatusBar?: { setTheme: (isDark: boolean) => void } })
+      .BimaStatusBar?.setTheme(resolved === 'dark');
   }, [settings.theme]);
 
-  // Initial lock if PIN enabled
+  // Initial lock ONLY on cold start if PIN is enabled (never immediately after enabling in Settings)
   useEffect(() => {
-    if (!data.loading && settings.pin.enabled) {
-      setLocked(true);
+    if (!data.loading && !initialLockCheckedRef.current) {
+      initialLockCheckedRef.current = true;
+      if (settings.pin.enabled) {
+        setLocked(true);
+      }
     }
   }, [data.loading, settings.pin.enabled]);
 
@@ -162,12 +176,17 @@ export function App() {
     };
   }, [settings.pin.enabled, settings.pin.autoLockMinutes, locked]);
 
-  // Android hardware back button handling
+  // Android hardware back button handling: close open modal/sheet first
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     let handle: { remove: () => void } | null = null;
     void CapApp.addListener('backButton', ({ canGoBack }) => {
-      if (drawerOpen) {
+      if (closeTopModal()) {
+        return;
+      }
+      if (notifOpen) {
+        setNotifOpen(false);
+      } else if (drawerOpen) {
         closeDrawer();
       } else if (screen !== 'dashboard') {
         navigateTo('dashboard');
@@ -178,7 +197,7 @@ export function App() {
       handle = h;
     });
     return () => handle?.remove();
-  }, [drawerOpen, screen]);
+  }, [drawerOpen, notifOpen, screen]);
 
   // Auto-dismiss toast
   useEffect(() => {
@@ -303,9 +322,36 @@ export function App() {
       <PinLockScreen
         pin={settings.pin}
         language={settings.language}
-        onUnlock={() => {
+        onUnlock={(detectedLength) => {
           lastActivityRef.current = Date.now();
           setLocked(false);
+          if (detectedLength && !settings.pin.length) {
+            void data.updateSettings({
+              pin: { ...settings.pin, length: detectedLength },
+            });
+          }
+        }}
+      />
+    );
+  }
+
+  const showWelcome =
+    !onboarded && data.clients.length === 0 && !settings.agentName.trim();
+
+  if (showWelcome) {
+    return (
+      <WelcomeFlow
+        settings={settings}
+        onUpdateSettings={data.updateSettings}
+        onSaveTarget={data.saveTarget}
+        onSaveClient={data.saveClient}
+        onDone={() => {
+          try {
+            localStorage.setItem('bimasaathi-onboarded', '1');
+          } catch {
+            /* ignore */
+          }
+          setOnboarded(true);
         }}
       />
     );
@@ -328,17 +374,11 @@ export function App() {
   const isMoreActive =
     screen === 'calculator' || screen === 'targets' || screen === 'settings';
 
-  const toggleDateFormat = () => {
-    const next = settings.dateFormat === 'BS' ? 'AD' : settings.dateFormat === 'AD' ? 'BOTH' : 'BS';
-    void data.updateSettings({ dateFormat: next });
-  };
+  const bottomSlotIndex =
+    screen === 'dashboard' ? 0 : screen === 'due' ? 1 : screen === 'clients' ? 3 : 4;
 
   const toggleTheme = () => {
     void data.updateSettings({ theme: settings.theme === 'dark' ? 'light' : 'dark' });
-  };
-
-  const toggleLanguage = () => {
-    void data.updateSettings({ language: settings.language === 'en' ? 'ne' : 'en' });
   };
 
   const backupPillLabel =
@@ -534,22 +574,6 @@ export function App() {
                 </div>
               )}
             </div>
-            <button type="button" className="chip-btn" onClick={toggleDateFormat} title="AD / BS">
-              {settings.dateFormat}
-            </button>
-            <button type="button" className="chip-btn" onClick={toggleLanguage} aria-label="Language">
-              <Globe size={15} aria-hidden="true" />
-              <span>{settings.language === 'en' ? 'नेपाली' : 'EN'}</span>
-            </button>
-            <button
-              type="button"
-              className="chip-btn"
-              onClick={toggleTheme}
-              aria-label="Theme"
-              style={{ padding: '0 9px' }}
-            >
-              {settings.theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
-            </button>
           </div>
         </header>
 
@@ -664,6 +688,11 @@ export function App() {
 
       {/* Mobile 5-Slot Docked Bottom Nav (Integrated Center Action, No Floating FAB) */}
       <nav className="bottom-nav" aria-label="Bottom navigation">
+        <div
+          className="bottom-nav-indicator"
+          style={{ transform: `translateX(${bottomSlotIndex * 100}%)` }}
+          aria-hidden="true"
+        />
         <button
           type="button"
           className={`bottom-nav-btn ${screen === 'dashboard' ? 'active' : ''}`}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight,
   Calculator,
@@ -50,6 +50,32 @@ function getInitials(name: string): string {
 
 const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+function useCountUp(target: number, enabled: boolean): number {
+  const [display, setDisplay] = useState(target);
+  useEffect(() => {
+    if (!enabled || target <= 0) {
+      setDisplay(target);
+      return;
+    }
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setDisplay(target);
+      return;
+    }
+    let raf = 0;
+    const start = performance.now();
+    const dur = 260;
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setDisplay(Math.round(target * eased));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, enabled]);
+  return display;
+}
+
 export function DashboardPreview({
   summary,
   urgentItems,
@@ -84,6 +110,10 @@ export function DashboardPreview({
 
   const outstandingNearTerm =
     summary.overdueGraceTotal + summary.dueTodayTotal + summary.dueIn7DaysTotal;
+
+  const hasData = summary.activePoliciesCount > 0 || payments.length > 0;
+  const animatedMonth = useCountUp(summary.collectedThisMonth, hasData);
+  const animatedTotal = useCountUp(allTimeCollected, hasData);
 
   // Real 6-month collection trend computed from actual payments
   const trendData = useMemo(() => {
@@ -198,14 +228,58 @@ export function DashboardPreview({
         </div>
       </header>
 
-      {/* 2. Primary Financial Command Band: Hero + Interactive SVG Area Chart | 2x2 Metrics */}
-      <section className="overview-band" aria-label="Financial overview">
+      {/* 2. Get Started Card when no policies exist, otherwise Financial Command Band */}
+      {summary.activePoliciesCount === 0 ? (
+        <section className="card stagger-1" style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: '24px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <span className="pill-info" style={{ alignSelf: 'flex-start' }}>
+              {isNe ? 'सुरुवात गर्नुहोस्' : 'Get Started'}
+            </span>
+            <h2 className="section-title" style={{ fontSize: '1.22rem' }}>
+              {isNe
+                ? 'तपाईंको बीमा कार्यस्थल तयार छ'
+                : 'Your advisory workspace is ready'}
+            </h2>
+            <p className="kpi-meta" style={{ maxWidth: 560, margin: 0 }}>
+              {isNe
+                ? 'पहिलो ग्राहक र पोलिसी थप्नुहोस्, वा पहिलेको ब्याकअप JSON आयात गर्नुहोस्। सबै डाटा तपाईंको डिभाइसमा सुरक्षित रहन्छ।'
+                : 'Add your first client and policy to track due dates, collections, and targets — or import an existing backup JSON. All records stay offline on your device.'}
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => onQuickAction(t(language, 'addPolicy'))}
+            >
+              <Plus size={16} aria-hidden="true" />
+              <span>{t(language, 'addPolicy')}</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => onQuickAction(t(language, 'openCalculator'))}
+            >
+              <Calculator size={16} aria-hidden="true" />
+              <span>{t(language, 'openCalculator')}</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => onQuickAction(t(language, 'navSettings'))}
+            >
+              <span>{isNe ? 'ब्याकअप आयात / सेटिङ' : 'Import Backup / Settings'}</span>
+            </button>
+          </div>
+        </section>
+      ) : (
+      <section className="overview-band stagger-1" aria-label="Financial overview">
         <div className="overview-hero">
           <div>
             <div className="overview-eyebrow">{t(language, 'collectedMonth')}</div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
               <div className="overview-figure tabular-nums">
-                {formatCurrency(summary.collectedThisMonth)}
+                {formatCurrency(animatedMonth)}
               </div>
               <span className="pill-info tabular-nums">
                 {premiumPct}% {t(language, 'ofTarget')}
@@ -214,7 +288,7 @@ export function DashboardPreview({
             <div className="kpi-meta tabular-nums" style={{ marginTop: 6, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
               <span>
                 {isNe ? 'कुल संकलन:' : 'Total collected:'}{' '}
-                <strong style={{ color: 'var(--text)' }}>{formatCurrency(allTimeCollected)}</strong>
+                <strong style={{ color: 'var(--text)' }}>{formatCurrency(animatedTotal)}</strong>
               </span>
               <span>
                 {isNe ? 'बाँकी (७ दिन/ढिला):' : 'Outstanding (7d + overdue):'}{' '}
@@ -342,9 +416,10 @@ export function DashboardPreview({
           </div>
         </div>
       </section>
+      )}
 
       {/* 3. Lower Workspace: Priority Dues Queue + Target Benchmark & Recent Collections */}
-      <section className="bento-grid">
+      <section className="bento-grid stagger-2">
         <div className="bento-main">
           <div className="open-section">
             <div className="open-section-head">
