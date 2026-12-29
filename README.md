@@ -27,15 +27,25 @@ Agents have to remember who owes what, and when. BimaSaathi puts due premiums, c
 
 ## Screenshots
 
+Screenshots
+
 <table>
-  <tr>
-    <td width="50%"><img src="https://github.com/user-attachments/assets/82b91149-8916-43ec-b1da-0701363bfe1e" alt="BimaSaathi screenshot 1" width="100%" /></td>
-    <td width="50%"><img src="https://github.com/user-attachments/assets/f67f6b97-9d8c-4475-a0ac-a364a34d0b90" alt="BimaSaathi screenshot 2" width="100%" /></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="https://github.com/user-attachments/assets/895c9a59-5ff9-421a-9e53-82c4edfe1446" alt="BimaSaathi screenshot 3" width="100%" /></td>
-    <td width="50%"><img src="https://github.com/user-attachments/assets/42caf52e-0a9b-4ca3-963e-5d68ae339620" alt="BimaSaathi screenshot 4" width="100%" /></td>
-  </tr>
+<tr>
+<td width="50%">
+<img src="https://github.com/user-attachments/assets/c5750a7a-cb17-40d5-993a-46addd07ea64" alt="BimaSaathi Screenshot 1" width="100%" />
+</td>
+<td width="50%">
+<img src="https://github.com/user-attachments/assets/381193d6-d13d-452b-9ffc-4462070b9696" alt="BimaSaathi Screenshot 2" width="100%" />
+</td>
+</tr>
+<tr>
+<td width="50%">
+<img src="https://github.com/user-attachments/assets/73d52058-ac01-404b-b12e-f753db89b6c1" alt="BimaSaathi Screenshot 3" width="100%" />
+</td>
+<td width="50%">
+<img src="https://github.com/user-attachments/assets/037e7719-f1d8-4e74-b9d2-7c6a9e6d4b72" alt="BimaSaathi Screenshot 4" width="100%" />
+</td>
+</tr>
 </table>
 
 ---
@@ -179,3 +189,13 @@ Found a bug or have an idea? [Open an issue](https://github.com/sulav789/BimaSaa
 ## Author
 
 **Sulav Thakur** · [GitHub](https://github.com/sulav789) · [Instagram](https://www.instagram.com/5u14v/) · [X](https://x.com/sulavt47_) · <sulavthakur83@gmail.com>
+
+## License
+
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+
+Copyright (c) 2026 Sulav Thakur. All rights reserved.
+
+No permission is granted to copy, modify, distribute, sublicense or sell this
+software or its source code without prior written permission from the
+copyright holder.
