@@ -6,6 +6,8 @@
 
 **Track clients, premiums and sales targets. No server, no account.**
 
+Obsidian & Jade design · English and नेपाली · Android and web
+
 [![Download APK](https://img.shields.io/badge/Download-Android_APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/sulav789/BimaSaathi/releases/latest)
 [![Open Web App](https://img.shields.io/badge/Open-Web_App-002F87?style=for-the-badge&logo=googlechrome&logoColor=white)](https://bimaasathi.vercel.app/)
 
@@ -27,23 +29,16 @@ Agents have to remember who owes what, and when. BimaSaathi puts due premiums, c
 
 ## Screenshots
 
-Screenshots
-
 <table>
 <tr>
-<td width="50%">
-<img src="https://github.com/user-attachments/assets/c5750a7a-cb17-40d5-993a-46addd07ea64" alt="BimaSaathi Screenshot 1" width="100%" />
+<td width="33%">
+<img src="https://bimaasathi.vercel.app/1.png" alt="BimaSaathi screenshot 1" width="100%" />
 </td>
-<td width="50%">
-<img src="https://github.com/user-attachments/assets/381193d6-d13d-452b-9ffc-4462070b9696" alt="BimaSaathi Screenshot 2" width="100%" />
+<td width="33%">
+<img src="https://bimaasathi.vercel.app/3.png" alt="BimaSaathi screenshot 2" width="100%" />
 </td>
-</tr>
-<tr>
-<td width="50%">
-<img src="https://github.com/user-attachments/assets/73d52058-ac01-404b-b12e-f753db89b6c1" alt="BimaSaathi Screenshot 3" width="100%" />
-</td>
-<td width="50%">
-<img src="https://github.com/user-attachments/assets/037e7719-f1d8-4e74-b9d2-7c6a9e6d4b72" alt="BimaSaathi Screenshot 4" width="100%" />
+<td width="33%">
+<img src="https://bimaasathi.vercel.app/4.png" alt="BimaSaathi screenshot 3" width="100%" />
 </td>
 </tr>
 </table>
@@ -54,19 +49,25 @@ Screenshots
 
 | Area | What you can do |
 | --- | --- |
-| **Dashboard** | See overdue, due-today and upcoming premiums, monthly collection and target progress |
-| **Due Tracker** | Filter by Overdue, This Week, Next 30 Days and Lapsed; mark paid; message on WhatsApp |
-| **Clients & Policies** | Add, edit, delete, search and sort; view payment history; print an acknowledgement |
-| **Calculator** | Estimate premiums, maturity, surrender, loan and late fee from **your own** rate tables |
+| **Welcome** | Set up in 3 steps: language and name, targets, first client |
+| **Dashboard** | See due premiums, target progress and a 6-month collection trend chart |
+| **Due Tracker** | Switch between list and calendar; filter dues; mark paid; message on WhatsApp |
+| **Clients & Policies** | Use policy and client tabs, status and company filters, and a client details panel; enter date of birth in BS or AD |
+| **Calculator** | Estimate premiums, maturity, surrender, loan and late fee from **your own** rate tables; print quotes |
 | **Targets** | Set monthly or date-range goals for policies, premium, renewals and commission |
-| **Backup & Settings** | Auto-backup, JSON import/export, Excel export, PIN lock, message templates |
+| **Reports** | Export Excel or client CSV; print due list, collection and client summary reports |
+| **Settings** | Backup, Preferences, Security and Rates |
 
 Also included:
 
-- English and Nepali interface
+- Redesigned PIN lock with number keypad, shake and vibration feedback, and a 30-second lockout after 5 wrong tries
+- Notification bell for overdue and due-today premiums, plus local notifications on Android
 - Bikram Sambat (BS), AD, or both date formats
-- Light and dark themes
-- Due reminders as local notifications on Android
+- Light and dark themes, with matching Android status and navigation bars
+- Centre **Add** button in the bottom nav, a collapsible desktop sidebar and an offline badge
+
+> [!WARNING]
+> **Forgot PIN erases all data on the device.** Keep a recent JSON export somewhere safe.
 
 ## Install
 
@@ -166,9 +167,9 @@ Read [docs/PRIVACY.md](docs/PRIVACY.md) before storing real client data.
 - **Mark Paid** records the premium as cash with no late fee.
 - If a plan has no late-fee rate of its own, the app uses the rate from another saved rate table.
 - The PIN hides the screen but does not encrypt data.
+- Nepali text in CSV exports may look garbled in Excel. Use the Excel export instead.
 - Printing uses a pop-up window. Test it on your Android device before relying on it.
 - Android notifications are refreshed when the app is opened or data changes.
-- The notification icon named in `capacitor.config.ts` is a sample name and is not included in the Android resources.
 
 ## Documentation
 
@@ -194,8 +195,4 @@ Found a bug or have an idea? [Open an issue](https://github.com/sulav789/BimaSaa
 
 This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
 
-Copyright (c) 2026 Sulav Thakur. All rights reserved.
-
-No permission is granted to copy, modify, distribute, sublicense or sell this
-software or its source code without prior written permission from the
-copyright holder.
+Copyright (c) 2026 Sulav Thakur.
