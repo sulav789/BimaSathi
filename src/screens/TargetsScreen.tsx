@@ -108,7 +108,7 @@ export function TargetsScreen({
           </button>
         </div>
       ) : (
-        <div className="due-cards">
+        <div className="targets-grid">
           {targets.map((tgt) => {
             const start = tgt.startMonth;
             const end = tgt.endMonth;
@@ -132,10 +132,12 @@ export function TargetsScreen({
                 ? Math.min(100, Math.round((newPoliciesCount / tgt.policyCountTarget) * 100))
                 : 0;
 
+            const remaining = Math.max(0, tgt.premiumTarget - collected);
+
             return (
-              <article key={tgt.id} className="card">
-                <div className="section-head">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <article key={tgt.id} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div className="section-head" style={{ marginBottom: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
                     <TargetIcon size={18} color="var(--accent)" />
                     <div>
                       <div className="due-client">{tgt.title}</div>
@@ -179,31 +181,45 @@ export function TargetsScreen({
                   </div>
                 </div>
 
-                <div className="target-block">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+                  <div>
+                    <div className="kpi-meta">{isNe ? 'संकलित प्रिमियम' : 'Premium Collected'}</div>
+                    <div className="tabular-nums" style={{ fontSize: '1.4rem', fontWeight: 700, marginTop: 2 }}>
+                      {formatCurrency(collected, currencySymbol)}
+                    </div>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <span className="pill-info tabular-nums">{premiumPct}% {t(language, 'ofTarget')}</span>
+                    <div className="kpi-meta tabular-nums" style={{ marginTop: 4 }}>
+                      {remaining > 0
+                        ? `${formatCurrency(remaining, currencySymbol)} ${isNe ? 'बाँकी' : 'remaining'}`
+                        : isNe ? 'लक्ष्य पूरा!' : 'Target met'}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="target-block" style={{ marginTop: 0 }}>
                   <div className="target-row">
-                    <span className="kpi-meta">Premium Collected</span>
+                    <span className="kpi-meta">{isNe ? 'प्रिमियम लक्ष्य' : 'Premium Goal'}</span>
                     <strong className="tabular-nums">
-                      {formatCurrency(collected, currencySymbol)} /{' '}
-                      {formatCurrency(tgt.premiumTarget, currencySymbol)}
+                      {formatCurrency(collected, currencySymbol)} / {formatCurrency(tgt.premiumTarget, currencySymbol)}
                     </strong>
                   </div>
                   <div className="progress-track">
                     <div className="progress-fill amber" style={{ width: `${premiumPct}%` }} />
                   </div>
-                  <div className="kpi-meta tabular-nums">{premiumPct}%</div>
                 </div>
 
-                <div className="target-block">
+                <div className="target-block" style={{ marginTop: 0 }}>
                   <div className="target-row">
-                    <span className="kpi-meta">New Policies</span>
+                    <span className="kpi-meta">{isNe ? 'नयाँ पोलिसी' : 'New Policies'}</span>
                     <strong className="tabular-nums">
-                      {newPoliciesCount} / {tgt.policyCountTarget}
+                      {newPoliciesCount} / {tgt.policyCountTarget} ({policyPct}%)
                     </strong>
                   </div>
                   <div className="progress-track">
                     <div className="progress-fill" style={{ width: `${policyPct}%` }} />
                   </div>
-                  <div className="kpi-meta tabular-nums">{policyPct}%</div>
                 </div>
 
                 {(tgt.renewalPremiumTarget != null || tgt.commissionTarget != null) && (

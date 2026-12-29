@@ -103,6 +103,62 @@ export async function exportDueListExcel(
   return filename;
 }
 
+/**
+ * Exports Client Directory & Policy Summary as CSV (downloads on web, shares on Android).
+ */
+export async function exportClientsCsv(
+  clients: Client[],
+  policies: Policy[]
+): Promise<string> {
+  const activeClients = clients.filter((c) => !c.deletedAt);
+  const activePolicies = policies.filter((p) => !p.deletedAt);
+
+  const rows = activeClients.map((c) => {
+    const cPols = activePolicies.filter((p) => p.clientId === c.id);
+    const totalSA = cPols.reduce((s, p) => s + p.sumAssured, 0);
+    return {
+      Name: c.fullName,
+      'Name (Nepali)': c.fullNameNe ?? '',
+      Phone: c.phone,
+      Address: c.address ?? '',
+      'DOB (AD)': c.dateOfBirth ?? '',
+      Occupation: c.occupation ?? '',
+      Nominee: c.nomineeName ?? '',
+      'Active Policies': cPols.length,
+      'Total Sum Assured': totalSA,
+    };
+  });
+
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const csv = XLSX.utils.sheet_to_csv(ws);
+  const filename = `bimasaathi-clients-${getTodayAD()}.csv`;
+
+  if (Capacitor.isNativePlatform()) {
+    const res = await Filesystem.writeFile({
+      path: filename,
+      data: btoa(unescape(encodeURIComponent(csv))),
+      directory: Directory.Cache,
+    });
+    await Share.share({
+      title: 'BimaSaathi Client List (CSV)',
+      url: res.uri,
+      dialogTitle: 'Share Client List',
+    });
+  } else {
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  return filename;
+}
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -131,7 +187,7 @@ function openPrintableDocument(title: string, bodyHtml: string): void {
     * { box-sizing: border-box; }
     body {
       font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
-      color: #0b1930;
+      color: #192a21;
       margin: 0;
       padding: 28px;
       background: #ffffff;
@@ -139,7 +195,7 @@ function openPrintableDocument(title: string, bodyHtml: string): void {
     .sheet {
       max-width: 720px;
       margin: 0 auto;
-      border: 1px solid #d0d9e8;
+      border: 1px solid #dce5dc;
       border-radius: 14px;
       padding: 28px;
     }
@@ -147,24 +203,24 @@ function openPrintableDocument(title: string, bodyHtml: string): void {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 3px solid #002f87;
+      border-bottom: 3px solid #087b59;
       padding-bottom: 14px;
       margin-bottom: 20px;
     }
     .brand {
       font-size: 22px;
       font-weight: 800;
-      color: #002f87;
+      color: #087b59;
     }
     .sub {
       font-size: 12px;
-      color: #5b6d8a;
+      color: #5f7065;
     }
     .badge {
       display: inline-block;
-      background: #fff4e0;
-      color: #8a5200;
-      border: 1px solid #ffd699;
+      background: #f8f1e3;
+      color: #7a5b24;
+      border: 1px solid #e6cfa3;
       border-radius: 999px;
       padding: 4px 12px;
       font-size: 11px;
@@ -179,26 +235,26 @@ function openPrintableDocument(title: string, bodyHtml: string): void {
     th, td {
       text-align: left;
       padding: 9px 10px;
-      border-bottom: 1px solid #e3eaf4;
+      border-bottom: 1px solid #e5ede5;
     }
     th {
-      background: #f4f7fc;
-      color: #425470;
+      background: #f4f6f2;
+      color: #3f5246;
       font-size: 11px;
       text-transform: uppercase;
     }
     .total-row {
       font-weight: 800;
       font-size: 15px;
-      color: #002f87;
+      color: #087b59;
     }
     .disclaimer {
       margin-top: 22px;
       padding: 12px 14px;
       border-radius: 10px;
-      background: #fef3f2;
-      border: 1px solid #fecdca;
-      color: #b42318;
+      background: #fdf2f2;
+      border: 1px solid #f5c6c6;
+      color: #a83232;
       font-size: 12px;
       font-weight: 600;
     }
@@ -207,7 +263,7 @@ function openPrintableDocument(title: string, bodyHtml: string): void {
       margin-top: 20px;
     }
     .print-btn {
-      background: #002f87;
+      background: #087b59;
       color: #ffffff;
       border: 0;
       border-radius: 10px;
@@ -328,6 +384,122 @@ export function printDueList(
       <tbody>${rows}</tbody>
     </table>
     <p class="total-row" style="text-align:right;margin-top:16px;">Total: ${formatCurrency(total, settings.currencySymbol)}</p>
+  `
+  );
+}
+
+export function printCollectionReport(
+  payments: Payment[],
+  clients: Client[],
+  policies: Policy[],
+  settings: Settings,
+  monthPrefix?: string
+): void {
+  const clientMap = new Map(clients.map((c) => [c.id, c]));
+  const policyMap = new Map(policies.map((p) => [p.id, p]));
+  const targetMonth = monthPrefix || getTodayAD().slice(0, 7);
+
+  const filtered = payments
+    .filter((p) => !p.deletedAt && p.paidDate.startsWith(targetMonth))
+    .sort((a, b) => b.paidDate.localeCompare(a.paidDate));
+
+  const rows = filtered
+    .map((pay) => {
+      const cli = clientMap.get(pay.clientId);
+      const pol = policyMap.get(pay.policyId);
+      const name =
+        settings.language === 'ne' && cli?.fullNameNe ? cli.fullNameNe : cli?.fullName ?? 'Client';
+      return `<tr>
+        <td>${escapeHtml(pay.receiptNumber)}</td>
+        <td>${escapeHtml(formatDisplayDate(pay.paidDate, settings.dateFormat, settings.language))}</td>
+        <td>${escapeHtml(name)}</td>
+        <td>${escapeHtml(pol?.policyNumber ?? '-')}</td>
+        <td>${escapeHtml(pay.billingPeriodLabel)} (#${pay.installmentNumber})</td>
+        <td>${formatCurrency(pay.totalPaid, settings.currencySymbol)}</td>
+      </tr>`;
+    })
+    .join('');
+
+  const total = filtered.reduce((s, p) => s + p.totalPaid, 0);
+
+  openPrintableDocument(
+    `BimaSaathi - Collection Report (${targetMonth})`,
+    `
+    <div class="header">
+      <div>
+        <div class="brand">BimaSaathi · ${settings.language === 'ne' ? 'मासिक संकलन प्रतिवेदन' : 'Monthly Collection Report'}</div>
+        <div class="sub">${escapeHtml(settings.agentName || 'Insurance Agent')} · ${escapeHtml(targetMonth)}</div>
+      </div>
+      <span class="badge">${filtered.length} Payments</span>
+    </div>
+    ${
+      filtered.length === 0
+        ? '<p class="sub">No payments recorded for this period.</p>'
+        : `<table>
+      <thead>
+        <tr>
+          <th>Receipt #</th>
+          <th>Paid Date</th>
+          <th>Client</th>
+          <th>Policy #</th>
+          <th>Period</th>
+          <th>Total Paid</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>`
+    }
+    <p class="total-row" style="text-align:right;margin-top:16px;">Total Collected: ${formatCurrency(total, settings.currencySymbol)}</p>
+  `
+  );
+}
+
+export function printClientSummaryReport(
+  clients: Client[],
+  policies: Policy[],
+  settings: Settings
+): void {
+  const activeClients = clients.filter((c) => !c.deletedAt);
+  const activePolicies = policies.filter((p) => !p.deletedAt);
+
+  const rows = activeClients
+    .map((c) => {
+      const cPols = activePolicies.filter((p) => p.clientId === c.id);
+      const totalSA = cPols.reduce((s, p) => s + p.sumAssured, 0);
+      const name = settings.language === 'ne' && c.fullNameNe ? c.fullNameNe : c.fullName;
+      return `<tr>
+        <td>${escapeHtml(name)}<div class="sub">${escapeHtml(c.address ?? '')}</div></td>
+        <td>${escapeHtml(c.phone)}</td>
+        <td>${cPols.length}</td>
+        <td>${formatCurrency(totalSA, settings.currencySymbol)}</td>
+      </tr>`;
+    })
+    .join('');
+
+  const grandSA = activePolicies.reduce((s, p) => s + p.sumAssured, 0);
+
+  openPrintableDocument(
+    'BimaSaathi - Client & Policy Summary',
+    `
+    <div class="header">
+      <div>
+        <div class="brand">BimaSaathi · ${settings.language === 'ne' ? 'ग्राहक र पोलिसी सारांश' : 'Client & Policy Summary'}</div>
+        <div class="sub">${escapeHtml(settings.agentName || 'Insurance Agent')} · ${escapeHtml(formatDisplayDate(getTodayAD(), settings.dateFormat, settings.language))}</div>
+      </div>
+      <span class="badge">${activeClients.length} Clients · ${activePolicies.length} Policies</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Client</th>
+          <th>Phone</th>
+          <th>Policies</th>
+          <th>Total Sum Assured</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <p class="total-row" style="text-align:right;margin-top:16px;">Portfolio Sum Assured: ${formatCurrency(grandSA, settings.currencySymbol)}</p>
   `
   );
 }

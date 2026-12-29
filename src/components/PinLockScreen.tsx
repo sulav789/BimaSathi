@@ -37,42 +37,19 @@ export function PinLockScreen({ pin, language, onUnlock }: PinLockScreenProps) {
   };
 
   return (
-    <div
-      style={{
-        minHeight: '100dvh',
-        display: 'grid',
-        placeItems: 'center',
-        padding: 20,
-        background: 'var(--bg)',
-      }}
-    >
-      <form
-        onSubmit={handleSubmit}
-        className="card"
-        style={{ width: '100%', maxWidth: 360, textAlign: 'center', padding: 28 }}
-      >
-        <div
-          style={{
-            width: 68,
-            height: 68,
-            borderRadius: 18,
-            background: '#ffffff',
-            border: '1px solid var(--border)',
-            margin: '0 auto 14px',
-            display: 'grid',
-            placeItems: 'center',
-          }}
-        >
-          <img src={bimaSaathiLogo} alt="BimaSaathi" style={{ width: 54, height: 54, objectFit: 'contain' }} />
+    <div className="pin-screen">
+      <form onSubmit={handleSubmit} className="pin-card">
+        <div className="pin-logo">
+          <img src={bimaSaathiLogo} alt="BimaSaathi" style={{ width: 42, height: 42, objectFit: 'contain' }} />
         </div>
-        <h1 style={{ margin: 0, fontSize: '1.3rem', color: 'var(--text)' }}>
+        <h1 className="page-title" style={{ fontSize: '1.25rem' }}>
           {language === 'ne' ? 'बीमासाथी लक गरिएको छ' : 'BimaSaathi is Locked'}
         </h1>
         <p className="kpi-meta" style={{ marginTop: 6 }}>
           {language === 'ne' ? 'अगाडि बढ्न आफ्नो पिन हाल्नुहोस्।' : 'Enter your PIN to access client records.'}
         </p>
 
-        <div style={{ margin: '20px 0 12px' }}>
+        <div style={{ margin: '18px 0 12px' }}>
           <input
             type="password"
             inputMode="numeric"
@@ -81,21 +58,14 @@ export function PinLockScreen({ pin, language, onUnlock }: PinLockScreenProps) {
             value={entry}
             onChange={(e) => setEntry(e.target.value.replace(/\D/g, ''))}
             placeholder="••••"
-            className="input"
-            style={{
-              textAlign: 'center',
-              fontSize: '1.5rem',
-              letterSpacing: '0.45em',
-              fontWeight: 700,
-              minHeight: 54,
-            }}
+            className="input pin-input"
             aria-label="Enter PIN"
             autoFocus
           />
         </div>
 
         {error && (
-          <div style={{ color: 'var(--status-overdue)', fontSize: '0.84rem', fontWeight: 600, marginBottom: 12 }}>
+          <div className="form-error" style={{ marginBottom: 12 }}>
             {error}
           </div>
         )}
@@ -105,19 +75,7 @@ export function PinLockScreen({ pin, language, onUnlock }: PinLockScreenProps) {
           <span>{checking ? '...' : language === 'ne' ? 'अनलक गर्नुहोस्' : 'Unlock'}</span>
         </button>
 
-        <div
-          style={{
-            marginTop: 18,
-            padding: '10px 12px',
-            borderRadius: 10,
-            background: 'var(--accent-soft)',
-            color: 'var(--text-muted)',
-            fontSize: '0.75rem',
-            textAlign: 'left',
-            display: 'flex',
-            gap: 8,
-          }}
-        >
+        <div className="alert-box" style={{ marginTop: 18, textAlign: 'left', fontSize: '0.76rem' }}>
           <AlertTriangle size={16} color="var(--accent)" style={{ flexShrink: 0, marginTop: 1 }} />
           <span>
             {language === 'ne'

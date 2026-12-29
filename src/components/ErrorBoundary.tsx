@@ -33,8 +33,8 @@ export class ErrorBoundary extends Component<Props, State> {
             display: 'grid',
             placeItems: 'center',
             padding: 20,
-            background: '#081121',
-            color: '#f3f6fc',
+            background: '#0d1713',
+            color: '#f0f4ef',
             fontFamily: 'Inter, Noto Sans Devanagari, system-ui, sans-serif',
           }}
         >
@@ -42,24 +42,24 @@ export class ErrorBoundary extends Component<Props, State> {
             style={{
               maxWidth: 420,
               width: '100%',
-              background: '#0f1d36',
-              border: '1px solid #1e3358',
-              borderRadius: 18,
+              background: '#17251e',
+              border: '1px solid #2a3b32',
+              borderRadius: 16,
               padding: 24,
-              boxShadow: '0 12px 32px rgba(0,0,0,0.45)',
+              boxShadow: '0 16px 40px rgba(0,0,0,0.52)',
             }}
           >
-            <h1 style={{ margin: '0 0 8px', fontSize: '1.25rem', color: '#ffffff' }}>
+            <h1 style={{ margin: '0 0 8px', fontSize: '1.25rem', color: '#f0f4ef' }}>
               Something went wrong
             </h1>
-            <p style={{ margin: '0 0 12px', fontSize: '0.88rem', color: '#c2d0e6' }}>
+            <p style={{ margin: '0 0 12px', fontSize: '0.88rem', color: '#a6b5aa' }}>
               Your local data is still safe. You can reload the app or export a backup right now.
             </p>
             <pre
               style={{
-                background: '#fef3f2',
-                border: '1px solid #fecdca',
-                color: '#b42318',
+                background: 'rgba(228, 119, 120, 0.14)',
+                border: '1px solid rgba(228, 119, 120, 0.3)',
+                color: '#e47778',
                 padding: 10,
                 borderRadius: 8,
                 fontSize: '0.78rem',
@@ -75,10 +75,10 @@ export class ErrorBoundary extends Component<Props, State> {
                 type="button"
                 onClick={() => window.location.reload()}
                 style={{
-                  background: '#002f87',
-                  color: '#fff',
+                  background: '#45c99a',
+                  color: '#071912',
                   border: 0,
-                  borderRadius: 10,
+                  borderRadius: 8,
                   padding: '10px 16px',
                   fontWeight: 700,
                   cursor: 'pointer',
@@ -90,12 +90,12 @@ export class ErrorBoundary extends Component<Props, State> {
                 type="button"
                 onClick={() => void exportBackupExternally()}
                 style={{
-                  background: '#f4f7fc',
-                  color: '#0b1930',
-                  border: '1px solid #cfd9e8',
-                  borderRadius: 10,
+                  background: '#1d2d25',
+                  color: '#f0f4ef',
+                  border: '1px solid #2a3b32',
+                  borderRadius: 8,
                   padding: '10px 16px',
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >

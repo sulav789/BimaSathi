@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import {
+  Bell,
   Calculator,
   CalendarClock,
   CheckCircle2,
@@ -9,12 +10,15 @@ import {
   LayoutDashboard,
   Menu,
   Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   Plus,
   Search,
   Settings as SettingsIcon,
   Sun,
   Target,
   Users,
+  WifiOff,
   X,
 } from 'lucide-react';
 import bimaSaathiLogo from './assets/bimasaathi-logo.png';
@@ -52,8 +56,14 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerClosing, setDrawerClosing] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   const [locked, setLocked] = useState(false);
   const [toast, setToast] = useState<{ message: string; undo?: () => void } | null>(null);
+  const [openAddPolicySignal, setOpenAddPolicySignal] = useState(0);
+  const [isOnline, setIsOnline] = useState(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
   const lastActivityRef = useRef<number>(Date.now());
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -109,7 +119,7 @@ export function App() {
     }
   };
 
-  // Apply theme
+  // Apply theme & sync mobile/Android theme-color meta
   useEffect(() => {
     const resolved =
       settings.theme === 'system'
@@ -118,6 +128,10 @@ export function App() {
           : 'light'
         : settings.theme;
     document.documentElement.setAttribute('data-theme', resolved);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', resolved === 'dark' ? '#0D1713' : '#F4F6F2');
+    }
   }, [settings.theme]);
 
   // Initial lock if PIN enabled
@@ -173,6 +187,18 @@ export function App() {
     return () => clearTimeout(id);
   }, [toast]);
 
+  // Track online/offline state for field agents
+  useEffect(() => {
+    const goOnline = () => setIsOnline(true);
+    const goOffline = () => setIsOnline(false);
+    window.addEventListener('online', goOnline);
+    window.addEventListener('offline', goOffline);
+    return () => {
+      window.removeEventListener('online', goOnline);
+      window.removeEventListener('offline', goOffline);
+    };
+  }, []);
+
   const showToast = (message: string, undo?: () => void) => {
     setToast({ message, undo });
   };
@@ -222,6 +248,7 @@ export function App() {
   const handleQuickAction = async (action: string) => {
     if (action === t(settings.language, 'addPolicy')) {
       navigateTo('clients');
+      setOpenAddPolicySignal((n) => n + 1);
     } else if (action === t(settings.language, 'openCalculator')) {
       navigateTo('calculator');
     } else if (action === t(settings.language, 'exportDueList')) {
@@ -240,10 +267,18 @@ export function App() {
 
   if (data.loading) {
     return (
-      <div style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', background: 'var(--bg)' }}>
-        <div style={{ textAlign: 'center' }}>
-          <img src={bimaSaathiLogo} alt="BimaSaathi" style={{ width: 72, height: 72, objectFit: 'contain' }} />
-          <p className="kpi-meta">Loading offline workspace...</p>
+      <div className="content" style={{ maxWidth: 1120, paddingTop: 32 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <img src={bimaSaathiLogo} alt="BimaSaathi" style={{ width: 38, height: 38, objectFit: 'contain' }} />
+          <div>
+            <div className="skeleton" style={{ width: 160, height: 22 }} />
+            <div className="skeleton" style={{ width: 110, height: 14, marginTop: 6 }} />
+          </div>
+        </div>
+        <div className="skeleton" style={{ width: '100%', height: 200 }} />
+        <div className="bento-grid">
+          <div className="skeleton" style={{ width: '100%', height: 240 }} />
+          <div className="skeleton" style={{ width: '100%', height: 240 }} />
         </div>
       </div>
     );
@@ -276,14 +311,22 @@ export function App() {
     );
   }
 
-  const navItems: { id: ScreenId; label: string; icon: typeof LayoutDashboard }[] = [
+  const primaryNav: { id: ScreenId; label: string; icon: typeof LayoutDashboard }[] = [
     { id: 'dashboard', label: t(settings.language, 'navDashboard'), icon: LayoutDashboard },
     { id: 'due', label: t(settings.language, 'navDueTracker'), icon: CalendarClock },
     { id: 'clients', label: t(settings.language, 'navClients'), icon: Users },
+  ];
+
+  const secondaryNav: { id: ScreenId; label: string; icon: typeof LayoutDashboard }[] = [
     { id: 'calculator', label: t(settings.language, 'navCalculator'), icon: Calculator },
     { id: 'targets', label: t(settings.language, 'navTargets'), icon: Target },
     { id: 'settings', label: t(settings.language, 'navSettings'), icon: SettingsIcon },
   ];
+
+  const navItems = [...primaryNav, ...secondaryNav];
+
+  const isMoreActive =
+    screen === 'calculator' || screen === 'targets' || screen === 'settings';
 
   const toggleDateFormat = () => {
     const next = settings.dateFormat === 'BS' ? 'AD' : settings.dateFormat === 'AD' ? 'BOTH' : 'BS';
@@ -307,20 +350,32 @@ export function App() {
 
   return (
     <div className="app-shell">
-      {/* Desktop Sidebar */}
-      <aside className="sidebar" aria-label="Main navigation">
+      {/* Desktop Collapsible Sidebar */}
+      <aside className={`sidebar ${sidebarCollapsed ? 'is-collapsed' : ''}`} aria-label="Main navigation">
         <div className="brand-card">
           <div className="brand-logo-wrap">
             <img src={bimaSaathiLogo} alt="BimaSaathi logo" className="brand-logo-img" />
           </div>
-          <div>
+          <div className="brand-text" style={{ minWidth: 0 }}>
             <div className="brand-title">{t(settings.language, 'appName')}</div>
             <div className="brand-sub">{t(settings.language, 'tagline')}</div>
           </div>
+          <button
+            type="button"
+            className="sidebar-collapse-btn"
+            onClick={() => setSidebarCollapsed((c) => !c)}
+            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {sidebarCollapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
+          </button>
         </div>
 
         <nav className="nav-list">
-          {navItems.map((item) => {
+          <div className="nav-section-label">
+            {settings.language === 'ne' ? 'कार्यस्थल' : 'Workspace'}
+          </div>
+          {primaryNav.map((item) => {
             const Icon = item.icon;
             return (
               <button
@@ -329,7 +384,25 @@ export function App() {
                 className={`nav-item ${screen === item.id ? 'active' : ''}`}
                 onClick={() => navigateTo(item.id)}
               >
-                <Icon size={18} aria-hidden="true" />
+                <Icon size={17} aria-hidden="true" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+
+          <div className="nav-section-label" style={{ marginTop: 10 }}>
+            {settings.language === 'ne' ? 'उपकरण र प्रणाली' : 'Tools & System'}
+          </div>
+          {secondaryNav.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`nav-item ${screen === item.id ? 'active' : ''}`}
+                onClick={() => navigateTo(item.id)}
+              >
+                <Icon size={17} aria-hidden="true" />
                 <span>{item.label}</span>
               </button>
             );
@@ -337,11 +410,26 @@ export function App() {
         </nav>
 
         <div className="sidebar-footer">
+          {settings.agentName && (
+            <div className="sidebar-profile">
+              <div className="avatar due_soon" style={{ width: 32, height: 32, fontSize: '0.72rem' }}>
+                {settings.agentName.slice(0, 2).toUpperCase()}
+              </div>
+              <div className="sidebar-profile-text" style={{ minWidth: 0 }}>
+                <div className="due-client" style={{ fontSize: '0.84rem' }}>
+                  {settings.agentName}
+                </div>
+                <div className="kpi-meta" style={{ fontSize: '0.72rem' }}>
+                  {settings.companyName || (settings.language === 'ne' ? 'बीमा अभिकर्ता' : 'Insurance Advisor')}
+                </div>
+              </div>
+            </div>
+          )}
           <div className="sidebar-backup-note">
-            <CheckCircle2 size={15} aria-hidden="true" />
+            <CheckCircle2 size={14} aria-hidden="true" />
             <span>{backupPillLabel}</span>
           </div>
-          <button type="button" className="chip-btn" style={{ width: '100%' }} onClick={toggleTheme}>
+          <button type="button" className="sidebar-theme-btn" onClick={toggleTheme}>
             {settings.theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
             <span>
               {settings.theme === 'dark'
@@ -375,6 +463,77 @@ export function App() {
           </div>
 
           <div className="topbar-controls">
+            {!isOnline && (
+              <span
+                className="status-badge due_today"
+                title={settings.language === 'ne' ? 'अफलाइन मोड सक्रिय' : 'Working offline — all data saved locally'}
+              >
+                <WifiOff size={13} aria-hidden="true" />
+                <span>{settings.language === 'ne' ? 'अफलाइन' : 'Offline'}</span>
+              </span>
+            )}
+            <div className="notif-wrap">
+              <button
+                type="button"
+                className="chip-btn"
+                onClick={() => setNotifOpen((o) => !o)}
+                aria-label="Notifications"
+                style={{ padding: '0 9px' }}
+              >
+                <Bell size={15} aria-hidden="true" />
+                {urgentItems.length > 0 && <span className="notif-dot" aria-hidden="true" />}
+              </button>
+              {notifOpen && (
+                <div className="notif-popover" role="dialog" aria-label="Reminders & Alerts">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <strong style={{ fontSize: '0.88rem' }}>
+                      {settings.language === 'ne' ? 'सूचना र स्मरणपत्र' : 'Alerts & Reminders'}
+                    </strong>
+                    <button
+                      type="button"
+                      className="chip-btn"
+                      style={{ minHeight: 28, padding: '0 6px' }}
+                      onClick={() => setNotifOpen(false)}
+                      aria-label="Close notifications"
+                    >
+                      <X size={13} />
+                    </button>
+                  </div>
+                  {urgentItems.length === 0 ? (
+                    <div className="kpi-meta">
+                      {settings.language === 'ne'
+                        ? 'अहिले कुनै अति जरुरी किस्ता छैन।'
+                        : 'All caught up — no overdue or due-today premiums.'}
+                    </div>
+                  ) : (
+                    <div className="ledger-list">
+                      {urgentItems.map((item) => (
+                        <div key={item.policy.id} className="ledger-row" style={{ padding: '7px 0' }}>
+                          <div style={{ minWidth: 0 }}>
+                            <div className="due-client" style={{ fontSize: '0.82rem' }}>
+                              {item.client.fullName}
+                            </div>
+                            <div className="kpi-meta" style={{ fontSize: '0.73rem' }}>
+                              {item.policy.policyNumber} · {item.dueDate}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            className="link-btn"
+                            onClick={() => {
+                              setNotifOpen(false);
+                              navigateTo('due');
+                            }}
+                          >
+                            View
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
             <button type="button" className="chip-btn" onClick={toggleDateFormat} title="AD / BS">
               {settings.dateFormat}
             </button>
@@ -407,7 +566,10 @@ export function App() {
             <DashboardPreview
               summary={data.summary}
               urgentItems={urgentItems}
+              payments={data.payments}
+              clients={data.clients}
               target={currentTarget}
+              agentName={settings.agentName}
               language={settings.language}
               dateFormat={settings.dateFormat}
               externalExportOverdue={data.backupStatus.externalExportOverdue}
@@ -420,10 +582,18 @@ export function App() {
           {screen === 'due' && (
             <DueTrackerPreview
               items={data.dueItems}
+              payments={data.payments}
+              clients={data.clients}
+              policies={data.policies}
+              settings={settings}
               language={settings.language}
               dateFormat={settings.dateFormat}
               searchQuery={searchQuery}
               onMarkPaid={(item) => void handleMarkPaidItem(item)}
+              onNavigateClients={(q) => {
+                if (q) setSearchQuery(q);
+                navigateTo('clients');
+              }}
             />
           )}
 
@@ -436,6 +606,7 @@ export function App() {
               settings={settings}
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
+              openAddPolicySignal={openAddPolicySignal}
               onSaveClient={data.saveClient}
               onDeleteClient={data.deleteClient}
               onRestoreClient={data.restoreClient}
@@ -471,6 +642,7 @@ export function App() {
             <BackupSettingsScreen
               settings={settings}
               backupStatus={data.backupStatus}
+              notificationStatus={data.notificationStatus}
               snapshots={data.snapshots}
               clients={data.clients}
               policies={data.policies}
@@ -490,17 +662,7 @@ export function App() {
         </main>
       </div>
 
-      {/* Mobile FAB */}
-      <button
-        type="button"
-        className="fab"
-        onClick={() => navigateTo('clients')}
-        aria-label={t(settings.language, 'addPolicy')}
-      >
-        <Plus size={26} strokeWidth={2.5} aria-hidden="true" />
-      </button>
-
-      {/* Mobile Bottom Nav */}
+      {/* Mobile 5-Slot Docked Bottom Nav (Integrated Center Action, No Floating FAB) */}
       <nav className="bottom-nav" aria-label="Bottom navigation">
         <button
           type="button"
@@ -520,7 +682,20 @@ export function App() {
           <span className="bottom-nav-pill">
             <CalendarClock size={20} aria-hidden="true" />
           </span>
-          <span>{t(settings.language, 'navDueTracker')}</span>
+          <span>{settings.language === 'ne' ? 'किस्ता' : 'Dues'}</span>
+        </button>
+        <button
+          type="button"
+          className="bottom-nav-add"
+          onClick={() => {
+            navigateTo('clients');
+            setOpenAddPolicySignal((n) => n + 1);
+          }}
+          aria-label={t(settings.language, 'addPolicy')}
+        >
+          <span className="bottom-nav-add-circle">
+            <Plus size={22} strokeWidth={2.4} aria-hidden="true" />
+          </span>
         </button>
         <button
           type="button"
@@ -532,7 +707,12 @@ export function App() {
           </span>
           <span>{settings.language === 'ne' ? 'ग्राहक' : 'Clients'}</span>
         </button>
-        <button type="button" className="bottom-nav-btn" onClick={openDrawer}>
+        <button
+          type="button"
+          className={`bottom-nav-btn ${isMoreActive ? 'active' : ''}`}
+          onClick={openDrawer}
+          aria-expanded={drawerOpen}
+        >
           <span className="bottom-nav-pill">
             <Menu size={20} aria-hidden="true" />
           </span>
@@ -540,27 +720,27 @@ export function App() {
         </button>
       </nav>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Android Bottom Sheet Menu */}
       {drawerOpen && (
         <div
-          className={`drawer-backdrop ${drawerClosing ? 'closing' : ''}`}
+          className={`sheet-backdrop ${drawerClosing ? 'closing' : ''}`}
           role="dialog"
           aria-modal="true"
           onClick={closeDrawer}
         >
-          <div className="drawer-panel" onClick={(e) => e.stopPropagation()}>
-            <div className="brand-card" style={{ paddingTop: 0, marginBottom: 12 }}>
-              <div className="brand-logo-wrap" style={{ width: 44, height: 44 }}>
-                <img
-                  src={bimaSaathiLogo}
-                  alt="BimaSaathi logo"
-                  className="brand-logo-img"
-                  style={{ width: 38, height: 38 }}
-                />
-              </div>
-              <div style={{ flex: 1 }}>
-                <div className="brand-title">{t(settings.language, 'appName')}</div>
-                <div className="brand-sub">{t(settings.language, 'tagline')}</div>
+          <div className="sheet-panel" onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-handle" aria-hidden="true" />
+            <div className="section-head" style={{ marginBottom: 4 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div className="mobile-logo-badge">
+                  <img src={bimaSaathiLogo} alt="BimaSaathi logo" />
+                </div>
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: '0.96rem' }}>
+                    {t(settings.language, 'appName')}
+                  </div>
+                  <div className="kpi-meta">{t(settings.language, 'tagline')}</div>
+                </div>
               </div>
               <button
                 type="button"
@@ -572,26 +752,29 @@ export function App() {
                 <X size={16} />
               </button>
             </div>
+
+            <div className="divider" />
+
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
                 <button
                   key={item.id}
                   type="button"
-                  className={`nav-item ${screen === item.id ? 'active' : ''}`}
+                  className={`sheet-nav-btn ${screen === item.id ? 'active' : ''}`}
                   onClick={() => {
                     navigateTo(item.id);
                     closeDrawer();
                   }}
                 >
-                <Icon size={18} aria-hidden="true" />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
-            <div style={{ marginTop: 'auto' }}>
-              <SidebarSocialFooter language={settings.language} />
-            </div>
+                  <Icon size={18} aria-hidden="true" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+
+            <div className="divider" />
+            <SidebarSocialFooter language={settings.language} />
           </div>
         </div>
       )}

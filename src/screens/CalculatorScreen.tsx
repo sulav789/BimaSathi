@@ -140,10 +140,10 @@ export function CalculatorScreen({ rates, settings, onGoToSettings }: Calculator
         </div>
       )}
 
-      <section className="dashboard-split">
+      <section className="bento-grid">
         <article className="card">
           <h2 className="section-title" style={{ marginBottom: 14 }}>
-            {isNe ? 'विवरण प्रविष्ट गर्नुहोस्' : 'Quote Inputs'}
+            {isNe ? 'विवरण प्रविष्ट गर्नुहोस्' : 'Quote Parameters'}
           </h2>
           <div className="form-grid cols-2">
             <label className="form-field" style={{ gridColumn: '1 / -1' }}>
@@ -188,18 +188,46 @@ export function CalculatorScreen({ rates, settings, onGoToSettings }: Calculator
               />
             </label>
 
-            <label className="form-field">
-              <span className="form-label">
-                {isNe ? 'बीमांक रकम' : 'Sum Assured'} ({currencySymbol})
-              </span>
-              <input
-                className="input"
-                type="number"
-                inputMode="decimal"
-                value={sumAssured}
-                onChange={(e) => setSumAssured(e.target.value)}
-              />
-            </label>
+            <div className="form-field" style={{ gridColumn: '1 / -1' }}>
+              <label className="form-field">
+                <span className="form-label">
+                  {isNe ? 'बीमांक रकम' : 'Sum Assured'} ({currencySymbol})
+                </span>
+                <input
+                  className="input"
+                  type="number"
+                  inputMode="decimal"
+                  value={sumAssured}
+                  onChange={(e) => setSumAssured(e.target.value)}
+                />
+              </label>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
+                {[
+                  ['500000', '5L'],
+                  ['1000000', '10L'],
+                  ['2500000', '25L'],
+                  ['5000000', '50L'],
+                ].map(([val, label]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    className="chip-btn"
+                    style={
+                      sumAssured === val
+                        ? {
+                            background: 'var(--primary-soft)',
+                            borderColor: 'var(--primary)',
+                            color: 'var(--primary)',
+                          }
+                        : undefined
+                    }
+                    onClick={() => setSumAssured(val)}
+                  >
+                    {currencySymbol} {label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
             <label className="form-field">
               <span className="form-label">
@@ -284,73 +312,106 @@ export function CalculatorScreen({ rates, settings, onGoToSettings }: Calculator
           ))}
         </article>
 
-        <article className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div className="section-head" style={{ marginBottom: 0 }}>
-            <h2 className="section-title">
-              {isNe ? 'अनुमानित नतिजा' : 'Estimated Breakdown'}
-            </h2>
+        <article className="quote-sheet">
+          <div className="quote-sheet-head">
+            <div>
+              <div className="overview-eyebrow">
+                {isNe ? 'वार्षिक किस्ता अनुमान' : 'Annual Premium Estimate'}
+              </div>
+              <div className="tabular-nums" style={{ fontSize: '1.95rem', fontWeight: 700, letterSpacing: '-0.025em', marginTop: 4, color: 'var(--primary)' }}>
+                {formatOrNotSet(estimate.premiums?.yearly ?? null)}
+              </div>
+              <div className="kpi-meta" style={{ marginTop: 4 }}>
+                {selectedRate ? selectedRate.planName : t(language, 'rateNotSet')} · {age}y / {termYears}y
+              </div>
+            </div>
             <span className="preview-chip">{isNe ? 'अनुमान मात्र' : 'ESTIMATE ONLY'}</span>
           </div>
 
-          <div className="due-meta-grid">
-            <div>
-              <div className="meta-label">Monthly</div>
-              <div className="meta-value" style={{ fontSize: '1.1rem' }}>
-                {formatOrNotSet(estimate.premiums?.monthly ?? null)}
+          <div className="quote-sheet-body">
+            <div className="calc-freq-grid">
+              <div className="calc-freq-cell">
+                <div className="meta-label">Monthly</div>
+                <div className="meta-value">
+                  {formatOrNotSet(estimate.premiums?.monthly ?? null)}
+                </div>
+              </div>
+              <div className="calc-freq-cell">
+                <div className="meta-label">Quarterly</div>
+                <div className="meta-value">
+                  {formatOrNotSet(estimate.premiums?.quarterly ?? null)}
+                </div>
+              </div>
+              <div className="calc-freq-cell">
+                <div className="meta-label">Half-Yearly</div>
+                <div className="meta-value">
+                  {formatOrNotSet(estimate.premiums?.halfYearly ?? null)}
+                </div>
               </div>
             </div>
-            <div>
-              <div className="meta-label">Quarterly</div>
-              <div className="meta-value" style={{ fontSize: '1.1rem' }}>
-                {formatOrNotSet(estimate.premiums?.quarterly ?? null)}
-              </div>
-            </div>
-            <div>
-              <div className="meta-label">Half-Yearly</div>
-              <div className="meta-value" style={{ fontSize: '1.1rem' }}>
-                {formatOrNotSet(estimate.premiums?.halfYearly ?? null)}
-              </div>
-            </div>
-            <div>
-              <div className="meta-label">Yearly</div>
-              <div className="meta-value" style={{ fontSize: '1.1rem', color: 'var(--primary)' }}>
-                {formatOrNotSet(estimate.premiums?.yearly ?? null)}
-              </div>
-            </div>
-          </div>
 
-          <div className="target-block">
-            <div className="target-row">
-              <span className="kpi-meta">{isNe ? 'अनुमानित परिपक्वता' : 'Maturity Estimate'}</span>
-              <strong>{formatOrNotSet(estimate.maturityEstimate.totalMaturity)}</strong>
-            </div>
-            <div className="target-row" style={{ marginTop: 8 }}>
-              <span className="kpi-meta">{isNe ? 'अनुमानित बोनस' : 'Bonus Estimate'}</span>
-              <strong>{formatOrNotSet(estimate.maturityEstimate.estimatedBonus)}</strong>
-            </div>
-            <div className="target-row" style={{ marginTop: 8 }}>
-              <span className="kpi-meta">{isNe ? 'अनुमानित सरेन्डर' : 'Surrender Estimate'}</span>
-              <strong>{formatOrNotSet(estimate.surrenderEstimate)}</strong>
-            </div>
-            <div className="target-row" style={{ marginTop: 8 }}>
-              <span className="kpi-meta">{isNe ? 'अनुमानित ऋण' : 'Loan Estimate'}</span>
-              <strong>{formatOrNotSet(estimate.loanEstimate)}</strong>
-            </div>
-            <div className="target-row" style={{ marginTop: 8 }}>
-              <span className="kpi-meta">{isNe ? 'अनुमानित विलम्ब शुल्क' : 'Late Fee Estimate'}</span>
-              <strong>{formatOrNotSet(estimate.lateFeeEstimate)}</strong>
-            </div>
-          </div>
+            {estimate.maturityEstimate.totalMaturity != null &&
+              estimate.maturityEstimate.totalMaturity > 0 && (
+                <div>
+                  <div className="kpi-meta" style={{ marginBottom: 6 }}>
+                    {isNe ? 'परिपक्वता संरचना (बीमांक + बोनस)' : 'Maturity Composition (Sum Assured + Bonus)'}
+                  </div>
+                  <div className="mix-bar">
+                    <div
+                      className="mix-seg collected"
+                      style={{
+                        width: `${Math.round(
+                          ((Number(sumAssured) || 0) / estimate.maturityEstimate.totalMaturity) * 100
+                        )}%`,
+                      }}
+                    />
+                    <div
+                      className="mix-seg soon"
+                      style={{
+                        width: `${Math.round(
+                          ((estimate.maturityEstimate.estimatedBonus ?? 0) /
+                            estimate.maturityEstimate.totalMaturity) *
+                            100
+                        )}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
 
-          {!estimate.rateAvailable && rates.length > 0 && (
-            <div className="alert-box">
-              <span>
-                {isNe
-                  ? `उमेर ${age} / अवधि ${termYears} को लागि दर भेटिएन। सेटिङमा "${age}-${termYears}" वा "${termYears}" कुञ्जी थप्नुहोस्।`
-                  : `No tabular rate found for age ${age} / term ${termYears}. Add key "${age}-${termYears}" or "${termYears}" in Settings.`}
-              </span>
+            <div className="ledger-list">
+              <div className="ledger-row">
+                <span className="kpi-meta">{isNe ? 'अनुमानित परिपक्वता' : 'Maturity Estimate'}</span>
+                <strong>{formatOrNotSet(estimate.maturityEstimate.totalMaturity)}</strong>
+              </div>
+              <div className="ledger-row">
+                <span className="kpi-meta">{isNe ? 'अनुमानित बोनस' : 'Bonus Estimate'}</span>
+                <strong>{formatOrNotSet(estimate.maturityEstimate.estimatedBonus)}</strong>
+              </div>
+              <div className="ledger-row">
+                <span className="kpi-meta">{isNe ? 'अनुमानित सरेन्डर' : 'Surrender Estimate'}</span>
+                <strong>{formatOrNotSet(estimate.surrenderEstimate)}</strong>
+              </div>
+              <div className="ledger-row">
+                <span className="kpi-meta">{isNe ? 'अनुमानित ऋण' : 'Loan Estimate'}</span>
+                <strong>{formatOrNotSet(estimate.loanEstimate)}</strong>
+              </div>
+              <div className="ledger-row">
+                <span className="kpi-meta">{isNe ? 'अनुमानित विलम्ब शुल्क' : 'Late Fee Estimate'}</span>
+                <strong>{formatOrNotSet(estimate.lateFeeEstimate)}</strong>
+              </div>
             </div>
-          )}
+
+            {!estimate.rateAvailable && rates.length > 0 && (
+              <div className="alert-box">
+                <span>
+                  {isNe
+                    ? `उमेर ${age} / अवधि ${termYears} को लागि दर भेटिएन। सेटिङमा "${age}-${termYears}" वा "${termYears}" कुञ्जी थप्नुहोस्।`
+                    : `No tabular rate found for age ${age} / term ${termYears}. Add key "${age}-${termYears}" or "${termYears}" in Settings.`}
+                </span>
+              </div>
+            )}
+          </div>
         </article>
       </section>
     </>

@@ -9,12 +9,12 @@ const config: CapacitorConfig = {
   },
   android: {
     allowMixedContent: false,
-    backgroundColor: '#002F87',
+    backgroundColor: '#F4F6F2',
   },
   plugins: {
     LocalNotifications: {
       smallIcon: 'ic_stat_icon_config_sample',
-      iconColor: '#002F87',
+      iconColor: '#087B59',
     },
   },
 };

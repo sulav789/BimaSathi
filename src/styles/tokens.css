@@ -1,6 +1,6 @@
 :root {
-  /* Typography — bundled offline for English & Nepali */
-  --font-sans: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+  /* Typography — bundled offline (weights 400, 500, 600, 700) */
+  --font-sans: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Spacing scale */
   --space-1: 4px;
@@ -12,122 +12,157 @@
   --space-8: 32px;
 
   /* Radii */
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --radius-xl: 24px;
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
   --radius-full: 9999px;
 
-  /* Touch target minimum */
-  --tap-min: 48px;
+  /* Motion Timing Tokens */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-sheet: 260ms;
 
-  /* Layout */
-  --sidebar-width: 264px;
-  --topbar-height: 68px;
-  --bottombar-height: 70px;
+  /* Touch target minimum (Android / WCAG) */
+  --tap-min: 44px;
 
-  /* Brand Palette — derived directly from the BimaSaathi logo */
-  --primary: #002f87;
-  --primary-mid: #0a42aa;
-  --primary-hover: #002366;
-  --primary-soft: #eaf0fb;
-  --primary-soft-strong: #d6e2f8;
-  --primary-text: #ffffff;
+  /* Layout dimensions */
+  --sidebar-width: 244px;
+  --sidebar-collapsed-width: 72px;
+  --topbar-height: 60px;
+  --bottombar-height: 66px;
 
-  --accent: #f79400;
-  --accent-hover: #df8500;
-  --accent-soft: #fff4e0;
-  --accent-text: #1c1200;
+  /* ========================================================================
+     DARK MODE PRIMARY — OBSIDIAN × JADE × CHAMPAGNE
+     ======================================================================== */
+  --bg: #0d1713;
+  --surface: #17251e;
+  --surface-muted: #1d2d25;
+  --surface-elevated: #23362c;
+  --surface-hover: #21332a;
+  --surface-glass: rgba(13, 23, 19, 0.88);
 
-  /* Light theme surfaces & ink */
-  --bg: #f4f7fc;
-  --surface: #ffffff;
-  --surface-muted: #f7f9fd;
-  --surface-glass: rgba(255, 255, 255, 0.92);
-  --border: #e3eaf4;
-  --border-strong: #cfd9e8;
-  --text: #0b1930;
-  --text-muted: #425470;
-  --text-subtle: #6b7d99;
+  --rail-bg: #0b1410;
+  --rail-surface: rgba(69, 201, 154, 0.13);
+  --rail-surface-hover: rgba(240, 244, 239, 0.05);
+  --rail-border: #223229;
+  --rail-text: #f0f4ef;
+  --rail-text-muted: #819187;
 
-  /* Refined soft elevation */
-  --shadow-xs: 0 1px 2px rgba(0, 47, 135, 0.04);
-  --shadow-sm: 0 2px 8px rgba(0, 47, 135, 0.05), 0 1px 2px rgba(11, 25, 48, 0.04);
-  --shadow-md: 0 10px 30px rgba(0, 47, 135, 0.1), 0 2px 6px rgba(11, 25, 48, 0.05);
-  --shadow-hero: 0 14px 32px rgba(0, 47, 135, 0.24);
-  --shadow-fab: 0 10px 26px rgba(247, 148, 0, 0.42);
+  --border: #2a3b32;
+  --border-subtle: #223229;
+  --border-strong: #374c41;
+  --text: #f0f4ef;
+  --text-muted: #a6b5aa;
+  --text-subtle: #819187;
+  --text-faint: #68796f;
 
-  /* Semantic Status Colors (accessible & crisp) */
-  --status-overdue: #d92d20;
-  --status-overdue-bg: #fef3f2;
-  --status-overdue-border: #fecdca;
+  --primary: #45c99a;
+  --primary-mid: #88bda5;
+  --primary-hover: #61d9ac;
+  --primary-soft: rgba(69, 201, 154, 0.13);
+  --primary-soft-strong: rgba(69, 201, 154, 0.24);
+  --primary-text: #071912;
 
-  --status-today: #e06d00;
-  --status-today-bg: #fff4e5;
-  --status-today-border: #ffd699;
+  --accent: #d6b879;
+  --accent-bright: #d6b879;
+  --accent-hover: #e2c992;
+  --accent-soft: rgba(214, 184, 121, 0.14);
+  --accent-text: #d6b879;
 
-  --status-soon: #9a6700;
-  --status-soon-bg: #fef9c3;
-  --status-soon-border: #fde68a;
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.34);
+  --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.52);
 
-  --status-paid: #067647;
-  --status-paid-bg: #ecfdf3;
-  --status-paid-border: #abefc6;
+  /* Semantic Status Colors */
+  --status-overdue: #e47778;
+  --status-overdue-bg: rgba(228, 119, 120, 0.14);
+  --status-overdue-border: rgba(228, 119, 120, 0.3);
 
-  --status-lapsed: #475467;
-  --status-lapsed-bg: #f2f4f7;
-  --status-lapsed-border: #d0d5dd;
+  --status-today: #e3a957;
+  --status-today-bg: rgba(227, 169, 87, 0.14);
+  --status-today-border: rgba(227, 169, 87, 0.3);
 
-  --whatsapp: #1ea952;
-  --whatsapp-hover: #178d43;
+  --status-soon: #70b9b0;
+  --status-soon-bg: rgba(112, 185, 176, 0.14);
+  --status-soon-border: rgba(112, 185, 176, 0.3);
+
+  --status-paid: #48b987;
+  --status-paid-bg: rgba(72, 185, 135, 0.14);
+  --status-paid-border: rgba(72, 185, 135, 0.3);
+
+  --status-lapsed: #a6b5aa;
+  --status-lapsed-bg: rgba(166, 181, 170, 0.12);
+  --status-lapsed-border: rgba(166, 181, 170, 0.26);
+
+  --danger-hover: #f08e8f;
+  --whatsapp: #25a56a;
+  --whatsapp-hover: #1e8d59;
 }
 
-[data-theme='dark'] {
-  --primary: #4b83f0;
-  --primary-mid: #3a6fd8;
-  --primary-hover: #6294f5;
-  --primary-soft: rgba(75, 131, 240, 0.16);
-  --primary-soft-strong: rgba(75, 131, 240, 0.26);
+[data-theme='light'] {
+  /* ========================================================================
+     LIGHT MODE — WARM PORCELAIN & FOREST JADE
+     ======================================================================== */
+  --bg: #f4f6f2;
+  --surface: #ffffff;
+  --surface-muted: #edf2ec;
+  --surface-elevated: #e5ede5;
+  --surface-hover: #f0f5ef;
+  --surface-glass: rgba(244, 246, 242, 0.92);
+
+  --rail-bg: #ffffff;
+  --rail-surface: #ddf3e8;
+  --rail-surface-hover: #edf2ec;
+  --rail-border: #dce5dc;
+  --rail-text: #192a21;
+  --rail-text-muted: #5f7065;
+
+  --border: #dce5dc;
+  --border-subtle: #e5ede5;
+  --border-strong: #c4d2c4;
+  --text: #192a21;
+  --text-muted: #3f5246;
+  --text-subtle: #5f7065;
+  --text-faint: #78877c;
+
+  --primary: #087b59;
+  --primary-mid: #2a916f;
+  --primary-hover: #066347;
+  --primary-soft: #ddf3e8;
+  --primary-soft-strong: #c3e8d7;
   --primary-text: #ffffff;
 
-  --accent: #ffa51f;
-  --accent-hover: #ffb443;
-  --accent-soft: rgba(255, 165, 31, 0.16);
-  --accent-text: #1c1200;
+  --accent: #b58d48;
+  --accent-bright: #b58d48;
+  --accent-hover: #9a7638;
+  --accent-soft: #f8f1e3;
+  --accent-text: #7a5b24;
 
-  --bg: #081121;
-  --surface: #0f1d36;
-  --surface-muted: #142544;
-  --surface-glass: rgba(15, 29, 54, 0.92);
-  --border: #1e3358;
-  --border-strong: #2c4775;
-  --text: #f3f6fc;
-  --text-muted: #c2d0e6;
-  --text-subtle: #8ba0bf;
+  --shadow-xs: 0 1px 2px rgba(25, 42, 33, 0.04);
+  --shadow-sm: 0 2px 6px rgba(25, 42, 33, 0.05);
+  --shadow-md: 0 14px 36px rgba(25, 42, 33, 0.1);
 
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
-  --shadow-hero: 0 16px 36px rgba(0, 0, 0, 0.45);
-  --shadow-fab: 0 10px 26px rgba(0, 0, 0, 0.5);
+  --status-overdue: #c43e3e;
+  --status-overdue-bg: #fdf2f2;
+  --status-overdue-border: #f5c6c6;
 
-  --status-overdue: #f97066;
-  --status-overdue-bg: rgba(217, 45, 32, 0.16);
-  --status-overdue-border: rgba(249, 112, 102, 0.32);
+  --status-today: #a36a17;
+  --status-today-bg: #fdf6e7;
+  --status-today-border: #f3dba8;
 
-  --status-today: #fdb022;
-  --status-today-bg: rgba(247, 148, 0, 0.16);
-  --status-today-border: rgba(253, 176, 34, 0.32);
+  --status-soon: #1a736a;
+  --status-soon-bg: #eaf6f4;
+  --status-soon-border: #b8dfd9;
 
-  --status-soon: #fde047;
-  --status-soon-bg: rgba(234, 179, 8, 0.16);
-  --status-soon-border: rgba(253, 224, 71, 0.32);
+  --status-paid: #087b59;
+  --status-paid-bg: #ddf3e8;
+  --status-paid-border: #a6dcc2;
 
-  --status-paid: #47cd89;
-  --status-paid-bg: rgba(6, 118, 71, 0.18);
-  --status-paid-border: rgba(71, 205, 137, 0.32);
+  --status-lapsed: #5f7065;
+  --status-lapsed-bg: #edf2ec;
+  --status-lapsed-border: #c4d2c4;
 
-  --status-lapsed: #cbd5e1;
-  --status-lapsed-bg: rgba(148, 163, 184, 0.16);
-  --status-lapsed-border: rgba(148, 163, 184, 0.3);
+  --danger-hover: #a83232;
 }

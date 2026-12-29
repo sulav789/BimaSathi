@@ -1,13 +1,18 @@
 import { useRef, useState } from 'react';
 import {
   AlertTriangle,
+  Bell,
+  Calculator,
   CheckCircle2,
+  Database,
   Download,
   FileSpreadsheet,
+  FileText,
   Lock,
   Plus,
   Printer,
   Save,
+  Sliders,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -26,7 +31,14 @@ import type {
   ThemeMode,
 } from '../types';
 import { downloadJsonFile } from '../services/backup';
-import { exportDueListExcel, printDueList } from '../services/exports';
+import {
+  exportClientsCsv,
+  exportDueListExcel,
+  printClientSummaryReport,
+  printCollectionReport,
+  printDueList,
+} from '../services/exports';
+import type { NotificationSyncStatus } from '../hooks/useAppData';
 import { validateBackupPayload } from '../services/merge';
 import { createPinCredentials, isValidPinFormat } from '../services/pin';
 import {
@@ -41,6 +53,7 @@ import { t } from '../services/i18n';
 interface BackupSettingsScreenProps {
   settings: Settings;
   backupStatus: BackupStatus;
+  notificationStatus: NotificationSyncStatus;
   snapshots: BackupSnapshot[];
   clients: Client[];
   policies: Policy[];
@@ -64,6 +77,7 @@ interface BackupSettingsScreenProps {
 export function BackupSettingsScreen({
   settings,
   backupStatus,
+  notificationStatus,
   snapshots,
   clients,
   policies,
@@ -80,6 +94,7 @@ export function BackupSettingsScreen({
 }: BackupSettingsScreenProps) {
   const isNe = settings.language === 'ne';
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const [section, setSection] = useState<'backup' | 'preferences' | 'security' | 'rates'>('backup');
 
   const [pendingImport, setPendingImport] = useState<BackupPayload | null>(null);
   const [importError, setImportError] = useState('');
@@ -232,21 +247,61 @@ export function BackupSettingsScreen({
         </span>
       </div>
 
+      <div className="settings-layout">
+        <nav className="settings-nav" aria-label="Settings categories">
+          <button
+            type="button"
+            className={`settings-nav-btn ${section === 'backup' ? 'active' : ''}`}
+            onClick={() => setSection('backup')}
+          >
+            <Database size={16} aria-hidden="true" />
+            <span>{isNe ? 'ब्याकअप र निर्यात' : 'Backup & Exports'}</span>
+          </button>
+          <button
+            type="button"
+            className={`settings-nav-btn ${section === 'preferences' ? 'active' : ''}`}
+            onClick={() => setSection('preferences')}
+          >
+            <Sliders size={16} aria-hidden="true" />
+            <span>{isNe ? 'प्राथमिकताहरू' : 'Preferences'}</span>
+          </button>
+          <button
+            type="button"
+            className={`settings-nav-btn ${section === 'security' ? 'active' : ''}`}
+            onClick={() => setSection('security')}
+          >
+            <Lock size={16} aria-hidden="true" />
+            <span>{isNe ? 'पिन सुरक्षा' : 'PIN Security'}</span>
+          </button>
+          <button
+            type="button"
+            className={`settings-nav-btn ${section === 'rates' ? 'active' : ''}`}
+            onClick={() => setSection('rates')}
+          >
+            <Calculator size={16} aria-hidden="true" />
+            <span>{isNe ? 'दर तालिका' : 'Rate Tables'}</span>
+          </button>
+        </nav>
+
+        <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
       {/* Backup & Export Section */}
+      {section === 'backup' && (
       <article className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <h2 className="section-title">{isNe ? 'ब्याकअप र निर्यात' : 'Backup & Export'}</h2>
+        <div className="settings-header">
+          <h2 className="section-title">{isNe ? 'ब्याकअप र निर्यात' : 'Backup & Export'}</h2>
+          <div className="kpi-meta">
+            Auto-backup runs 600ms after any change (keeps last 10 snapshots + 1/day for 30 days).
+            {backupStatus.lastSavedAt && (
+              <> Last saved: {new Date(backupStatus.lastSavedAt).toLocaleString()}</>
+            )}
+          </div>
+        </div>
         {backupStatus.externalExportOverdue && (
           <div className="alert-box">
             <AlertTriangle size={18} color="var(--accent)" style={{ flexShrink: 0 }} />
             <span>{t(settings.language, 'backupExportReminder')}</span>
           </div>
         )}
-        <div className="kpi-meta">
-          Auto-backup runs 600ms after any change (keeps last 10 snapshots + 1/day for 30 days).
-          {backupStatus.lastSavedAt && (
-            <> Last saved: {new Date(backupStatus.lastSavedAt).toLocaleString()}</>
-          )}
-        </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button type="button" className="btn btn-primary btn-sm" onClick={() => void onBackupNow()}>
             <Save size={15} />
@@ -282,6 +337,33 @@ export function BackupSettingsScreen({
           >
             <Printer size={15} />
             Print Due List
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => printCollectionReport(payments, clients, policies, settings)}
+          >
+            <FileText size={15} />
+            Monthly Collection PDF
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => printClientSummaryReport(clients, policies, settings)}
+          >
+            <FileText size={15} />
+            Client Summary PDF
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={async () => {
+              const fn = await exportClientsCsv(clients, policies);
+              onNotify(`Exported ${fn}`);
+            }}
+          >
+            <Download size={15} />
+            Export Clients CSV
           </button>
           <input
             ref={fileRef}
@@ -337,20 +419,9 @@ export function BackupSettingsScreen({
             <div className="form-label" style={{ marginBottom: 6 }}>
               Recent Snapshots ({snapshots.length})
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 190, overflowY: 'auto' }}>
+            <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', maxHeight: 200, overflowY: 'auto' }}>
               {snapshots.slice(0, 8).map((snap) => (
-                <div
-                  key={snap.id}
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    padding: '8px 10px',
-                    borderRadius: 10,
-                    border: '1px solid var(--border)',
-                    fontSize: '0.8rem',
-                  }}
-                >
+                <div key={snap.id} className="snapshot-row">
                   <span>
                     <strong>{snap.reason}</strong> · {new Date(snap.createdAt).toLocaleString()}
                   </span>
@@ -373,8 +444,10 @@ export function BackupSettingsScreen({
           </div>
         )}
       </article>
+      )}
 
       {/* General Settings */}
+      {section === 'preferences' && (
       <article className="card">
         <h2 className="section-title" style={{ marginBottom: 14 }}>
           {isNe ? 'सामान्य सेटिङहरू' : 'General Preferences'}
@@ -433,6 +506,7 @@ export function BackupSettingsScreen({
             >
               <option value="light">Light</option>
               <option value="dark">Dark</option>
+              <option value="system">System</option>
             </select>
           </label>
           <label className="form-field">
@@ -467,6 +541,35 @@ export function BackupSettingsScreen({
               onChange={(e) => void onUpdateSettings({ reminderTime: e.target.value })}
             />
           </label>
+          <label className="form-field" style={{ gridColumn: '1 / -1' }}>
+            <span className="form-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Bell size={14} aria-hidden="true" />
+              {isNe ? 'किस्ता स्मरणपत्र (Reminders)' : 'Due Date Reminders'}
+            </span>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--surface-muted)', flexWrap: 'wrap' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.88rem', fontWeight: 600, cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={settings.notificationsEnabled}
+                  onChange={(e) => void onUpdateSettings({ notificationsEnabled: e.target.checked })}
+                />
+                <span>
+                  {isNe
+                    ? 'Android स्थानीय सूचनाहरू सक्षम गर्नुहोस्'
+                    : 'Enable Android local reminders'}
+                </span>
+              </label>
+              <span className="kpi-meta">
+                {notificationStatus.native
+                  ? settings.notificationsEnabled
+                    ? `${notificationStatus.scheduled} ${isNe ? 'सूचना तालिकाबद्ध' : 'notifications scheduled'}`
+                    : isNe ? 'निष्क्रिय' : 'Disabled'
+                  : isNe
+                    ? 'वेबमा इन-एप स्मरणपत्र देखाइन्छ (Android APK मा स्थानीय अलर्ट)'
+                    : 'Web uses in-app reminders (native alerts run in Android APK)'}
+              </span>
+            </div>
+          </label>
         </div>
 
         <div className="divider" style={{ margin: '16px 0' }} />
@@ -499,8 +602,10 @@ export function BackupSettingsScreen({
           </label>
         </div>
       </article>
+      )}
 
       {/* PIN Lock */}
+      {section === 'security' && (
       <article className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <h2 className="section-title">
           <Lock size={18} color="var(--primary)" />
@@ -572,8 +677,10 @@ export function BackupSettingsScreen({
           </form>
         )}
       </article>
+      )}
 
       {/* Editable Calculator Rates */}
+      {section === 'rates' && (
       <article className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div className="section-head" style={{ marginBottom: 0 }}>
           <h2 className="section-title">
@@ -796,23 +903,11 @@ export function BackupSettingsScreen({
         {rates.length === 0 ? (
           <div className="kpi-meta">{t(settings.language, 'rateNotSet')}</div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div className="ledger-list">
             {rates.map((r) => (
-              <div
-                key={r.id}
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: 10,
-                  padding: '10px 12px',
-                  borderRadius: 12,
-                  border: '1px solid var(--border)',
-                  background: 'var(--surface-muted)',
-                }}
-              >
+              <div key={r.id} className="ledger-row">
                 <div>
-                  <div style={{ fontWeight: 700 }}>{r.planName}</div>
+                  <div style={{ fontWeight: 600 }}>{r.planName}</div>
                   <div className="kpi-meta">
                     {r.companyName || 'Custom'} · {Object.keys(r.tabularRatesPer1000).length} rate keys
                     {r.lateFeeAnnualPercent != null ? ` · Late fee ${r.lateFeeAnnualPercent}%/yr` : ''}
@@ -830,6 +925,9 @@ export function BackupSettingsScreen({
           </div>
         )}
       </article>
+      )}
+        </div>
+      </div>
     </>
   );
 }

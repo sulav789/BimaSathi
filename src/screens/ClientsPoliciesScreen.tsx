@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   Check,
   Edit3,
   FileText,
   MessageCircle,
+  Phone,
   Plus,
   Search,
   Trash2,
@@ -54,6 +56,13 @@ interface ClientsPoliciesScreenProps {
 const CLIENT_DRAFT_KEY = 'bimasaathi-draft-client';
 const POLICY_DRAFT_KEY = 'bimasaathi-draft-policy';
 
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'BS';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 function getDaysToNextAnnualEvent(dateAD?: string): number {
   if (!dateAD) return 9999;
   const parts = dateAD.split('-').map(Number);
@@ -75,6 +84,7 @@ export function ClientsPoliciesScreen({
   settings,
   searchQuery,
   onSearchChange,
+  openAddPolicySignal,
   onSaveClient,
   onDeleteClient,
   onRestoreClient,
@@ -87,7 +97,10 @@ export function ClientsPoliciesScreen({
   const { language, dateFormat, currencySymbol } = settings;
   const isNe = language === 'ne';
 
+  const [viewMode, setViewMode] = useState<'policies' | 'clients'>('policies');
   const [sortBy, setSortBy] = useState<SortKey>('grace');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'overdue' | 'due_soon' | 'lapsed'>('all');
+  const [companyFilter, setCompanyFilter] = useState<string>('all');
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
   const [showClientModal, setShowClientModal] = useState(false);
   const [showPolicyModal, setShowPolicyModal] = useState(false);
@@ -188,9 +201,34 @@ export function ClientsPoliciesScreen({
   const clientMap = useMemo(() => new Map(clients.map((c) => [c.id, c])), [clients]);
   const dueMap = useMemo(() => new Map(dueItems.map((d) => [d.policy.id, d])), [dueItems]);
 
+  const companyOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const p of policies) {
+      if (p.companyName.trim()) set.add(p.companyName.trim());
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [policies]);
+
   const filteredAndSortedPolicies = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const list = policies.filter((p) => {
+      if (companyFilter !== 'all' && p.companyName.trim() !== companyFilter) return false;
+      if (statusFilter !== 'all') {
+        const due = dueMap.get(p.id);
+        if (statusFilter === 'overdue' && due?.status !== 'overdue' && due?.status !== 'grace') {
+          return false;
+        }
+        if (
+          statusFilter === 'due_soon' &&
+          due?.status !== 'due_today' &&
+          due?.status !== 'due_soon'
+        ) {
+          return false;
+        }
+        if (statusFilter === 'lapsed' && due?.status !== 'lapsed') {
+          return false;
+        }
+      }
       if (!q) return true;
       const c = clientMap.get(p.clientId);
       return (
@@ -224,7 +262,40 @@ export function ClientsPoliciesScreen({
       const dueB = dueMap.get(b.id)?.daysUntilDue ?? 9999;
       return dueA - dueB;
     });
-  }, [policies, searchQuery, sortBy, clientMap, dueMap]);
+  }, [policies, searchQuery, sortBy, statusFilter, companyFilter, clientMap, dueMap]);
+
+  // Duplicate detection warnings
+  const duplicateClientMatch = useMemo(() => {
+    const phoneDigits = clientForm.phone.replace(/\D/g, '');
+    const nameNorm = clientForm.fullName.trim().toLowerCase();
+    if (!phoneDigits && !nameNorm) return null;
+    return clients.find((c) => {
+      if (c.id === clientForm.id) return false;
+      const cPhone = c.phone.replace(/\D/g, '');
+      const phoneMatch = phoneDigits.length >= 7 && cPhone === phoneDigits;
+      const nameMatch = nameNorm.length >= 3 && c.fullName.trim().toLowerCase() === nameNorm;
+      return phoneMatch || nameMatch;
+    }) ?? null;
+  }, [clients, clientForm.id, clientForm.phone, clientForm.fullName]);
+
+  const duplicatePolicyMatch = useMemo(() => {
+    const numNorm = policyForm.policyNumber.trim().toLowerCase();
+    if (!numNorm) return null;
+    return policies.find(
+      (p) => p.id !== policyForm.id && p.policyNumber.trim().toLowerCase() === numNorm
+    ) ?? null;
+  }, [policies, policyForm.id, policyForm.policyNumber]);
+
+  // Open add modal directly when triggered by mobile + or Dashboard quick action
+  useEffect(() => {
+    if (!openAddPolicySignal) return;
+    setFormError('');
+    if (clients.length === 0) {
+      setShowClientModal(true);
+    } else {
+      setShowPolicyModal(true);
+    }
+  }, [openAddPolicySignal, clients.length]);
 
   const openNewClient = () => {
     setFormError('');
@@ -409,6 +480,18 @@ export function ClientsPoliciesScreen({
     }
   };
 
+  const filteredClients = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return clients;
+    return clients.filter(
+      (c) =>
+        c.fullName.toLowerCase().includes(q) ||
+        (c.fullNameNe?.includes(q) ?? false) ||
+        c.phone.includes(q) ||
+        (c.address?.toLowerCase().includes(q) ?? false)
+    );
+  }, [clients, searchQuery]);
+
   const selectedClient = selectedClientId ? clientMap.get(selectedClientId) ?? null : null;
   const selectedClientPolicies = useMemo(
     () => (selectedClient ? policies.filter((p) => p.clientId === selectedClient.id) : []),
@@ -458,33 +541,170 @@ export function ClientsPoliciesScreen({
         />
       </div>
 
-      {/* Sort Bar */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <span className="kpi-meta" style={{ fontWeight: 700 }}>
-          {isNe ? 'क्रम:' : 'Sort by:'}
-        </span>
-        {(
-          [
-            ['grace', isNe ? 'ग्रेस जरुरी' : 'Grace Urgency'],
-            ['due_date', isNe ? 'देय मिति' : 'Due Date'],
-            ['premium', isNe ? 'किस्ता रकम' : 'Premium'],
-            ['birthday', isNe ? 'जन्मदिन / वार्षिकोत्सव' : 'Birthday / Anniversary'],
-          ] as [SortKey, string][]
-        ).map(([key, label]) => (
+      {/* CRM Toolbar: View Switcher + Sort Pills */}
+      <div className="crm-toolbar">
+        <div className="tabs" role="tablist" aria-label="CRM View">
           <button
-            key={key}
             type="button"
-            className={`tab-btn ${sortBy === key ? 'active' : ''}`}
-            style={{ minHeight: 36, padding: '0 12px', fontSize: '0.78rem' }}
-            onClick={() => setSortBy(key)}
+            role="tab"
+            aria-selected={viewMode === 'policies'}
+            className={`tab-btn ${viewMode === 'policies' ? 'active' : ''}`}
+            onClick={() => setViewMode('policies')}
           >
-            {label}
+            {isNe ? 'पोलिसी सूची' : 'Policies'}
+            <span className="tab-count tabular-nums">{filteredAndSortedPolicies.length}</span>
           </button>
-        ))}
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === 'clients'}
+            className={`tab-btn ${viewMode === 'clients' ? 'active' : ''}`}
+            onClick={() => setViewMode('clients')}
+          >
+            {isNe ? 'ग्राहक निर्देशिका' : 'Client Directory'}
+            <span className="tab-count tabular-nums">{filteredClients.length}</span>
+          </button>
+        </div>
+
+        {viewMode === 'policies' && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            <select
+              className="chip-btn"
+              aria-label="Filter by status"
+              value={statusFilter}
+              onChange={(e) =>
+                setStatusFilter(e.target.value as 'all' | 'overdue' | 'due_soon' | 'lapsed')
+              }
+            >
+              <option value="all">{isNe ? 'सबै अवस्था' : 'All Statuses'}</option>
+              <option value="overdue">{isNe ? 'म्याद नाघेको / ग्रेस' : 'Overdue / Grace'}</option>
+              <option value="due_soon">{isNe ? 'आज / ७ दिन' : 'Due Today / Soon'}</option>
+              <option value="lapsed">{isNe ? 'ल्याप्स्ड' : 'Lapsed'}</option>
+            </select>
+            {companyOptions.length > 1 && (
+              <select
+                className="chip-btn"
+                aria-label="Filter by company"
+                value={companyFilter}
+                onChange={(e) => setCompanyFilter(e.target.value)}
+              >
+                <option value="all">{isNe ? 'सबै कम्पनी' : 'All Companies'}</option>
+                {companyOptions.map((comp) => (
+                  <option key={comp} value={comp}>
+                    {comp}
+                  </option>
+                ))}
+              </select>
+            )}
+            <span className="kpi-meta" style={{ fontWeight: 600, marginLeft: 4 }}>
+              {isNe ? 'क्रम:' : 'Sort:'}
+            </span>
+            {(
+              [
+                ['grace', isNe ? 'ग्रेस जरुरी' : 'Grace'],
+                ['due_date', isNe ? 'देय मिति' : 'Due Date'],
+                ['premium', isNe ? 'किस्ता' : 'Premium'],
+                ['birthday', isNe ? 'जन्मदिन' : 'Birthday'],
+              ] as [SortKey, string][]
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                className={`chip-btn ${sortBy === key ? 'active' : ''}`}
+                style={
+                  sortBy === key
+                    ? {
+                        background: 'var(--primary-soft)',
+                        borderColor: 'var(--primary)',
+                        color: 'var(--primary)',
+                      }
+                    : undefined
+                }
+                onClick={() => setSortBy(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Policies List */}
-      {filteredAndSortedPolicies.length === 0 ? (
+      {/* Split-Pane CRM Workspace */}
+      <div className={`crm-split ${selectedClient ? 'has-inspector' : ''}`}>
+        <div style={{ minWidth: 0 }}>
+          {viewMode === 'clients' ? (
+            filteredClients.length === 0 ? (
+              <div className="card empty-state">
+                <p style={{ margin: '0 0 12px' }}>
+                  {isNe ? 'कुनै ग्राहक भेटिएन।' : 'No clients found.'}
+                </p>
+                <button type="button" className="btn btn-primary btn-sm" onClick={openNewClient}>
+                  <UserPlus size={15} />
+                  {isNe ? 'ग्राहक थप्नुहोस्' : 'Add Client'}
+                </button>
+              </div>
+            ) : (
+              <div className="card" style={{ padding: '4px 16px' }}>
+                <div className="ledger-list">
+                  {filteredClients.map((c) => {
+                    const cPolicies = policies.filter((p) => p.clientId === c.id);
+                    const totalSA = cPolicies.reduce((s, p) => s + p.sumAssured, 0);
+                    const isSelected = selectedClientId === c.id;
+                    return (
+                      <div
+                        key={c.id}
+                        className="ledger-row"
+                        style={{
+                          alignItems: 'center',
+                          padding: '12px 4px',
+                          background: isSelected ? 'var(--primary-soft)' : undefined,
+                          borderRadius: isSelected ? 'var(--radius-sm)' : undefined,
+                        }}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setSelectedClientId(c.id)}
+                          style={{
+                            border: 0,
+                            background: 'transparent',
+                            padding: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 11,
+                            textAlign: 'left',
+                            cursor: 'pointer',
+                            flex: 1,
+                            minWidth: 0,
+                          }}
+                        >
+                          <div className="avatar due_soon">{getInitials(c.fullName)}</div>
+                          <div style={{ minWidth: 0, flex: 1 }}>
+                            <div className="due-client">
+                              {isNe && c.fullNameNe ? c.fullNameNe : c.fullName}
+                            </div>
+                            <div className="due-policy">
+                              {c.phone}
+                              {c.address ? ` · ${c.address}` : ''}
+                            </div>
+                          </div>
+                        </button>
+                        <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                          <div className="pill-info tabular-nums">
+                            {formatPolicyCount(cPolicies.length, language)}
+                          </div>
+                          {totalSA > 0 && (
+                            <div className="kpi-meta tabular-nums" style={{ marginTop: 3 }}>
+                              {formatCurrency(totalSA, currencySymbol)}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )
+          ) : filteredAndSortedPolicies.length === 0 ? (
         <div className="card empty-state">
           <p style={{ margin: '0 0 12px' }}>
             {clients.length === 0
@@ -505,7 +725,8 @@ export function ClientsPoliciesScreen({
           </button>
         </div>
       ) : (
-        <div className="due-cards">
+        <>
+        <div className="due-cards table-on-desktop">
           {filteredAndSortedPolicies.map((policy) => {
             const client = clientMap.get(policy.clientId);
             const due = dueMap.get(policy.id);
@@ -530,6 +751,9 @@ export function ClientsPoliciesScreen({
             return (
               <article key={policy.id} className="due-card">
                 <div className="due-card-top">
+                  <div className={`avatar ${due?.status ?? 'due_soon'}`}>
+                    {getInitials(client?.fullName ?? 'BS')}
+                  </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <button
                       type="button"
@@ -632,12 +856,295 @@ export function ClientsPoliciesScreen({
             );
           })}
         </div>
-      )}
 
-      {/* Client Details & Payment History Modal */}
+        {/* Desktop CRM Ledger Table */}
+        <div className="due-table-wrap">
+          <table className="due-table">
+            <thead>
+              <tr>
+                <th>{isNe ? 'ग्राहक' : 'Client'}</th>
+                <th>{isNe ? 'पोलिसी / योजना' : 'Policy & Plan'}</th>
+                <th style={{ textAlign: 'right' }}>{isNe ? 'बीमांक' : 'Sum Assured'}</th>
+                <th style={{ textAlign: 'right' }}>{isNe ? 'किस्ता' : 'Premium'}</th>
+                <th>{t(language, 'dueDate')}</th>
+                <th>{isNe ? 'अवस्था' : 'Status'}</th>
+                <th style={{ textAlign: 'right' }}>{isNe ? 'कार्य' : 'Actions'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredAndSortedPolicies.map((policy) => {
+                const client = clientMap.get(policy.clientId);
+                const due = dueMap.get(policy.id);
+                const name =
+                  isNe && client?.fullNameNe
+                    ? client.fullNameNe
+                    : client?.fullName ?? 'Unknown Client';
+                const waUrl = client
+                  ? buildWhatsAppUrl(
+                      client.phone,
+                      {
+                        name,
+                        policyNumber: policy.policyNumber,
+                        period: due?.billingPeriodLabel ?? '',
+                        dueDate: formatDisplayDate(policy.nextDueDate, dateFormat, language),
+                        amount: formatCurrency(policy.premiumAmount, currencySymbol),
+                        agentName: settings.agentName,
+                      },
+                      language,
+                      settings.messageTemplates
+                    )
+                  : '';
+
+                return (
+                  <tr
+                    key={policy.id}
+                    className={selectedClientId === policy.clientId ? 'is-selected' : undefined}
+                  >
+                    <td>
+                      <button
+                        type="button"
+                        className="table-client-cell"
+                        onClick={() => client && setSelectedClientId(client.id)}
+                        style={{
+                          border: 0,
+                          background: 'transparent',
+                          padding: 0,
+                          textAlign: 'left',
+                          cursor: 'pointer',
+                          width: '100%',
+                        }}
+                      >
+                        <div className={`avatar ${due?.status ?? 'due_soon'}`}>
+                          {getInitials(client?.fullName ?? 'BS')}
+                        </div>
+                        <div style={{ minWidth: 0 }}>
+                          <div className="due-client">{name}</div>
+                          <div className="due-policy">{client?.phone ?? '-'}</div>
+                        </div>
+                      </button>
+                    </td>
+                    <td>
+                      <div style={{ fontWeight: 600 }}>{policy.policyNumber}</div>
+                      <div className="due-policy">
+                        {policy.companyName} · {policy.planName}
+                      </div>
+                    </td>
+                    <td style={{ textAlign: 'right' }} className="tabular-nums">
+                      {formatCurrency(policy.sumAssured, currencySymbol)}
+                    </td>
+                    <td style={{ textAlign: 'right' }}>
+                      <div style={{ fontWeight: 600 }} className="tabular-nums">
+                        {formatCurrency(policy.premiumAmount, currencySymbol)}
+                      </div>
+                      <div className="kpi-meta">{policy.frequency}</div>
+                    </td>
+                    <td>
+                      <div style={{ fontWeight: 600 }}>
+                        {formatDisplayDate(policy.nextDueDate, dateFormat, language)}
+                      </div>
+                      <div className="kpi-meta tabular-nums">
+                        #{policy.installmentsPaid} {isNe ? 'तिरेको' : 'paid'}
+                      </div>
+                    </td>
+                    <td>{due && <StatusBadge status={due.status} language={language} />}</td>
+                    <td>
+                      <div className="table-actions">
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          onClick={() => void onMarkPaid(policy)}
+                        >
+                          <Check size={14} aria-hidden="true" />
+                          {t(language, 'markPaid')}
+                        </button>
+                        {waUrl && (
+                          <a
+                            className="btn btn-whatsapp btn-icon"
+                            href={waUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`${t(language, 'whatsapp')} ${name}`}
+                            title={t(language, 'whatsapp')}
+                          >
+                            <MessageCircle size={15} aria-hidden="true" />
+                          </a>
+                        )}
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-icon"
+                          aria-label="Edit policy"
+                          title={isNe ? 'सच्याउनुहोस्' : 'Edit'}
+                          onClick={() => openEditPolicy(policy)}
+                        >
+                          <Edit3 size={14} aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-icon"
+                          aria-label="Delete policy"
+                          title={isNe ? 'मेटाउनुहोस्' : 'Delete'}
+                          onClick={() =>
+                            setConfirmDelete({
+                              type: 'policy',
+                              id: policy.id,
+                              label: policy.policyNumber,
+                            })
+                          }
+                        >
+                          <Trash2 size={14} color="var(--status-overdue)" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        </>
+      )}
+        </div>
+
+        {/* Desktop Live Client Inspector */}
+        {selectedClient && (
+          <aside className="crm-inspector" aria-label="Client details inspector">
+            <div className="modal-header" style={{ paddingTop: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div className="avatar due_soon">{getInitials(selectedClient.fullName)}</div>
+                <div>
+                  <h2 className="modal-title">
+                    {isNe && selectedClient.fullNameNe
+                      ? selectedClient.fullNameNe
+                      : selectedClient.fullName}
+                  </h2>
+                  <div className="kpi-meta">{selectedClient.phone}</div>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="chip-btn"
+                onClick={() => setSelectedClientId(null)}
+                aria-label="Close inspector"
+              >
+                <X size={15} />
+              </button>
+            </div>
+
+            <div className="due-meta-grid" style={{ marginTop: 14 }}>
+              <div>
+                <div className="meta-label">{isNe ? 'ठेगाना' : 'Address'}</div>
+                <div className="meta-value">{selectedClient.address || '-'}</div>
+              </div>
+              <div>
+                <div className="meta-label">{isNe ? 'जन्म मिति' : 'Date of Birth'}</div>
+                <div className="meta-value">
+                  {selectedClient.dateOfBirth
+                    ? formatDisplayDate(selectedClient.dateOfBirth, dateFormat, language)
+                    : '-'}
+                </div>
+              </div>
+              <div>
+                <div className="meta-label">{isNe ? 'पेशा' : 'Occupation'}</div>
+                <div className="meta-value">{selectedClient.occupation || '-'}</div>
+              </div>
+              <div>
+                <div className="meta-label">{isNe ? 'इच्छाइएको व्यक्ति' : 'Nominee'}</div>
+                <div className="meta-value">
+                  {selectedClient.nomineeName
+                    ? `${selectedClient.nomineeName}${selectedClient.nomineeRelation ? ` (${selectedClient.nomineeRelation})` : ''}`
+                    : '-'}
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
+              <a
+                href={`tel:${selectedClient.phone}`}
+                className="btn btn-secondary btn-sm"
+                style={{ textDecoration: 'none' }}
+              >
+                <Phone size={14} />
+                {isNe ? 'कल' : 'Call'}
+              </a>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => openEditClient(selectedClient)}
+              >
+                <Edit3 size={14} />
+                {isNe ? 'सच्याउनुहोस्' : 'Edit Client'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => openNewPolicy(selectedClient.id)}
+              >
+                <Plus size={14} />
+                {t(language, 'addPolicy')}
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger btn-sm"
+                onClick={() =>
+                  setConfirmDelete({
+                    type: 'client',
+                    id: selectedClient.id,
+                    label: selectedClient.fullName,
+                  })
+                }
+              >
+                <Trash2 size={14} />
+              </button>
+            </div>
+
+            <div className="divider" style={{ margin: '14px 0' }} />
+
+            <h3 className="section-title" style={{ fontSize: '0.9rem', marginBottom: 8 }}>
+              {isNe ? 'भुक्तानी इतिहास' : 'Payment History'}
+            </h3>
+            {selectedClientPayments.length === 0 ? (
+              <div className="kpi-meta">
+                {isNe ? 'अहिलेसम्म कुनै भुक्तानी दर्ता भएको छैन।' : 'No payments recorded yet.'}
+              </div>
+            ) : (
+              <div className="ledger-list" style={{ maxHeight: 280, overflowY: 'auto' }}>
+                {selectedClientPayments.map((pay) => {
+                  const pol = selectedClientPolicies.find((p) => p.id === pay.policyId);
+                  return (
+                    <div key={pay.id} className="ledger-row">
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontWeight: 600, fontSize: '0.86rem' }} className="tabular-nums">
+                          {formatCurrency(pay.totalPaid, currencySymbol)} · #{pay.installmentNumber}
+                        </div>
+                        <div className="kpi-meta" style={{ fontSize: '0.75rem' }}>
+                          {pay.receiptNumber} · {formatDisplayDate(pay.paidDate, dateFormat, language)}
+                        </div>
+                      </div>
+                      {pol && (
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={() =>
+                            printPaymentAcknowledgement(pay, selectedClient, pol, settings)
+                          }
+                        >
+                          <FileText size={13} />
+                          PDF
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </aside>
+        )}
+      </div>
+
+      {/* Mobile/Tablet Client Details Bottom-Sheet Modal */}
       {selectedClient && (
         <ModalPortal>
-        <div className="modal-backdrop" onClick={() => setSelectedClientId(null)}>
+        <div className="modal-backdrop crm-modal-mobile-only" onClick={() => setSelectedClientId(null)}>
           <div className="modal-sheet" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <div>
@@ -735,25 +1242,13 @@ export function ClientsPoliciesScreen({
                 {isNe ? 'अहिलेसम्म कुनै भुक्तानी दर्ता भएको छैन।' : 'No payments recorded yet.'}
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div className="ledger-list">
                 {selectedClientPayments.map((pay) => {
                   const pol = selectedClientPolicies.find((p) => p.id === pay.policyId);
                   return (
-                    <div
-                      key={pay.id}
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: 8,
-                        padding: '10px 12px',
-                        borderRadius: 12,
-                        border: '1px solid var(--border)',
-                        background: 'var(--surface-muted)',
-                      }}
-                    >
+                    <div key={pay.id} className="ledger-row">
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ fontWeight: 700, fontSize: '0.88rem' }} className="tabular-nums">
+                        <div style={{ fontWeight: 600, fontSize: '0.88rem' }} className="tabular-nums">
                           {formatCurrency(pay.totalPaid, currencySymbol)} · #{pay.installmentNumber}
                         </div>
                         <div className="kpi-meta">
@@ -813,6 +1308,16 @@ export function ClientsPoliciesScreen({
 
             <div className="modal-body">
             {formError && <div className="alert-box danger">{formError}</div>}
+            {duplicateClientMatch && (
+              <div className="alert-box">
+                <AlertTriangle size={16} color="var(--accent)" style={{ flexShrink: 0, marginTop: 2 }} />
+                <span>
+                  {isNe
+                    ? `सम्भावित डुप्लिकेट ग्राहक: "${duplicateClientMatch.fullName}" (${duplicateClientMatch.phone}) पहिले नै दर्ता छ।`
+                    : `Possible duplicate: "${duplicateClientMatch.fullName}" (${duplicateClientMatch.phone}) already exists.`}
+                </span>
+              </div>
+            )}
 
             <div className="form-grid cols-2">
               <label className="form-field">
@@ -942,6 +1447,16 @@ export function ClientsPoliciesScreen({
 
             <div className="modal-body">
             {formError && <div className="alert-box danger">{formError}</div>}
+            {duplicatePolicyMatch && (
+              <div className="alert-box">
+                <AlertTriangle size={16} color="var(--accent)" style={{ flexShrink: 0, marginTop: 2 }} />
+                <span>
+                  {isNe
+                    ? `पोलिसी नं. "${duplicatePolicyMatch.policyNumber}" पहिले नै दर्ता छ।`
+                    : `Policy number "${duplicatePolicyMatch.policyNumber}" already exists in your records.`}
+                </span>
+              </div>
+            )}
 
             {clients.length === 0 ? (
               <div className="alert-box">

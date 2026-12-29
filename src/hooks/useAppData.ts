@@ -45,6 +45,12 @@ export function makeId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+export interface NotificationSyncStatus {
+  scheduled: number;
+  native: boolean;
+  lastSyncedAt: string | null;
+}
+
 export interface UseAppDataReturn {
   loading: boolean;
   error: string | null;
@@ -56,6 +62,7 @@ export interface UseAppDataReturn {
   settings: Settings;
   snapshots: BackupSnapshot[];
   backupStatus: BackupStatus;
+  notificationStatus: NotificationSyncStatus;
   dueItems: DueItem[];
   summary: ReturnType<typeof computeDashboardSummary>;
   clientsById: Map<string, Client>;
@@ -98,6 +105,11 @@ export function useAppData(): UseAppDataReturn {
     error: null,
     externalExportOverdue: false,
     daysSinceExternalExport: null,
+  });
+  const [notificationStatus, setNotificationStatus] = useState<NotificationSyncStatus>({
+    scheduled: 0,
+    native: false,
+    lastSyncedAt: null,
   });
 
   const hydratedRef = useRef(false);
@@ -222,12 +234,24 @@ export function useAppData(): UseAppDataReturn {
   // Sync Android local notifications after data/settings change
   useEffect(() => {
     if (!hydratedRef.current) return;
+    let active = true;
     void syncDueNotifications(dueItems, {
       enabled: settings.notificationsEnabled,
       reminderTime: settings.reminderTime,
       language: settings.language,
       currencySymbol: settings.currencySymbol,
+    }).then((res) => {
+      if (active) {
+        setNotificationStatus({
+          scheduled: res.scheduled,
+          native: res.native,
+          lastSyncedAt: new Date().toISOString(),
+        });
+      }
     });
+    return () => {
+      active = false;
+    };
   }, [dueItems, settings.notificationsEnabled, settings.reminderTime, settings.language, settings.currencySymbol]);
 
   const scheduleBackup = () => {
@@ -514,6 +538,7 @@ export function useAppData(): UseAppDataReturn {
     settings,
     snapshots,
     backupStatus,
+    notificationStatus,
     dueItems,
     summary,
     clientsById,

@@ -281,7 +281,7 @@ export function createDefaultSettings(now = new Date().toISOString()): Settings 
     currencySymbol: 'Rs.',
     dateFormat: 'BS',
     language: 'en',
-    theme: 'dark',
+    theme: 'light',
     defaultGracePeriodDays: 30,
     dueSoonDays: 7,
     reminderTime: '09:00',
