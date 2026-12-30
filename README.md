@@ -12,7 +12,7 @@ Obsidian & Jade design · English and नेपाली · Android and web
 [![Open Web App](https://img.shields.io/badge/Open-Web_App-002F87?style=for-the-badge&logo=googlechrome&logoColor=white)](https://bimaasathi.vercel.app/)
 
 [![CI](https://github.com/sulav789/BimaSaathi/actions/workflows/ci.yml/badge.svg)](https://github.com/sulav789/BimaSaathi/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/sulav789/BimaSaathi)](https://github.com/sulav789/BimaSaathi/releases)
+[![Release](https://img.shields.io/github/v/release/sulav789/BimaSaathi)](https://github.com/sulav789/BimaSathi/releases/latest)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)
 ![Capacitor](https://img.shields.io/badge/Capacitor-7-119EFF?logo=capacitor&logoColor=white)
