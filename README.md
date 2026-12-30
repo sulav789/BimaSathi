@@ -8,7 +8,7 @@
 
 Obsidian & Jade design · English and नेपाली · Android and web
 
-[![Download APK](https://img.shields.io/badge/Download-Android_APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/sulav789/BimaSaathi/releases/latest)
+[![Download APK](https://img.shields.io/badge/Download-Android_APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/sulav789/BimaSathi/releases/latest)
 [![Open Web App](https://img.shields.io/badge/Open-Web_App-002F87?style=for-the-badge&logo=googlechrome&logoColor=white)](https://bimaasathi.vercel.app/)
 
 [![CI](https://github.com/sulav789/BimaSaathi/actions/workflows/ci.yml/badge.svg)](https://github.com/sulav789/BimaSaathi/actions/workflows/ci.yml)
